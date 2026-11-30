@@ -20,10 +20,8 @@ Edit all content (bio, skills, projects, awards, links) in `src/data/data.js`.
 3. Keep the defaults (`Framework: Vite`, `Build Command: npm run build`, `Output Directory: dist`) and deploy.
 
 ### GitHub Pages
-1. In `vite.config.js`, set `base: "/<your-repo-name>/"`.
-2. Update `homepage` or run:
-   ```bash
-   npm run build
-   npm run deploy
-   ```
-   (Or enable GitHub Actions / Pages from the `gh-pages` branch.)
+```bash
+npm run deploy
+```
+This builds with the correct `/portfolio/` base path and publishes `dist` to the `gh-pages` branch.
+Then on GitHub: **Settings → Pages → Source: `gh-pages` branch**. Site URL: https://shivanib2025cse-rgb.github.io/portfolio/
