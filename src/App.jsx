@@ -3,7 +3,6 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
 import Skills from "./components/Skills";
-import Research from "./components/Research";
 import Projects from "./components/Projects";
 import Achievements from "./components/Achievements";
 import CodingProfiles from "./components/CodingProfiles";
@@ -19,7 +18,6 @@ export default function App() {
         <Hero />
         <About />
         <Skills />
-        <Research />
         <Projects />
         <Achievements />
         <CodingProfiles />

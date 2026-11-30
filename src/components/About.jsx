@@ -8,8 +8,8 @@ export default function About() {
     <section id="about" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
       <SectionTitle
         eyebrow="About"
-        title="Where Pure Mathematics Meets Applied AI"
-        subtitle="Building from first principles—combining rigorous mathematical intuition with modern machine learning and software engineering."
+        title="Curious Mind, Practical Builder"
+        subtitle="Combining a strong foundation in computer science with modern machine learning and software engineering."
       />
 
       <div className="grid gap-8 lg:grid-cols-12">

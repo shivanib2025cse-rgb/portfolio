@@ -90,7 +90,7 @@ export default function AnimatedBackground() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#07070b]"
     >
-      {/* Subtle mathematical coordinate grid */}
+      {/* Subtle coordinate grid */}
       <div
         className="absolute inset-0 opacity-[0.18]"
         style={{

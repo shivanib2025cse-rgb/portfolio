@@ -114,7 +114,7 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Geometric / mathematical orbital motif */}
+        {/* Orbital motif */}
         <motion.div
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -136,10 +136,10 @@ export default function Hero() {
             />
             <div className="glass-card relative flex h-40 w-40 flex-col items-center justify-center rounded-full text-center shadow-glow">
               <span className="font-display text-2xl font-bold text-violet-300">
-                f(z) ⇄ f⁻¹(w)
+                {"</>"}
               </span>
               <span className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-slate-400">
-                Math × AI
+                AI × Code
               </span>
             </div>
           </div>

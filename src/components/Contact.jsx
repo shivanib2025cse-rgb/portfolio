@@ -35,7 +35,7 @@ export default function Contact() {
       <SectionTitle
         eyebrow="Contact"
         title="Let's Connect"
-        subtitle="Open to research collaborations in mathematics & AI, internships, and engineering projects."
+        subtitle="Open to internships, AI/ML collaborations, and engineering projects."
       />
 
       <div className="grid gap-8 lg:grid-cols-12">
@@ -170,7 +170,7 @@ export default function Contact() {
               required
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
-              placeholder="Tell me about your research, project, or opportunity..."
+              placeholder="Tell me about your project or opportunity..."
               className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-violet-500/60 focus:ring-2 focus:ring-violet-500/20"
             />
           </div>

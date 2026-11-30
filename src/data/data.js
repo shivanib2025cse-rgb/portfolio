@@ -5,11 +5,11 @@ export const profile = {
   name: "Shivani B",
   fullName: "Shivani Balakathiresan",
   initials: "SB",
-  tagline: "CSE student bridging pure mathematics and AI",
+  tagline: "CSE (AI & ML) student building intelligent, real-world software",
   typingPhrases: [
-    "AI/ML Enthusiast · Researcher · Developer",
-    "Special Polynomials · Image Enhancement",
-    "Building Intelligent & Mathematical Systems",
+    "AI/ML Enthusiast · Developer · Problem Solver",
+    "Java · Python · React · MySQL",
+    "Building Intelligent Systems",
   ],
   resumeUrl: `${import.meta.env.BASE_URL}resume.pdf`, // Place your resume PDF inside public/resume.pdf
 };
@@ -17,7 +17,6 @@ export const profile = {
 export const navLinks = [
   { label: "About", href: "#about" },
   { label: "Skills", href: "#skills" },
-  { label: "Research", href: "#research" },
   { label: "Projects", href: "#projects" },
   { label: "Achievements", href: "#achievements" },
   { label: "Profiles", href: "#profiles" },
@@ -26,8 +25,8 @@ export const navLinks = [
 
 export const about = {
   bio: [
-    "I am a 2nd-year Computer Science & Engineering (AI & ML) undergraduate at Rajalakshmi Engineering College, Chennai, fascinated by how abstract mathematical structures power real-world intelligent systems.",
-    "Outside the terminal and theorem sheets, I read widely across world literature and history, drawing perspective from how ideas evolve across centuries.",
+    "I am a 2nd-year Computer Science & Engineering (AI & ML) undergraduate at Rajalakshmi Engineering College, Chennai, passionate about building intelligent systems and practical software that solves real-world problems.",
+    "Outside of coding, I read widely across world literature and history, drawing perspective from how ideas evolve across centuries.",
   ],
   education: {
     degree: "B.E. Computer Science & Engineering",
@@ -36,14 +35,14 @@ export const about = {
     year: "2nd Year · 2025 – 2029",
     highlights: [
       "Specialization in Artificial Intelligence & Machine Learning",
-      "Undergraduate research in Pure Mathematics & Image Processing",
+      "Hands-on projects in Java, Python, and full-stack web development",
       "Active competitor in national hackathons and engineering challenges",
     ],
   },
   interests: [
     "Artificial Intelligence & ML",
-    "Pure Mathematics",
-    "Image Processing",
+    "Computer Vision",
+    "Web Development",
     "Literature",
     "History",
   ],
@@ -55,14 +54,13 @@ export const skillGroups = [
     items: ["Python", "Java", "C"],
   },
   {
-    category: "AI / ML & Research",
+    category: "AI / ML",
     items: [
       "PyTorch",
       "Scikit-learn",
       "OpenCV",
       "NumPy",
-      "Image Processing",
-      "Mathematical Modeling",
+      "Computer Vision",
     ],
   },
   {
@@ -87,8 +85,8 @@ export const projects = [
     description:
       "Desktop banking application supporting secure customer onboarding, account creation, deposits, withdrawals, fund transfers, and persistent transaction logs backed by a normalized relational schema.",
     tech: ["Java", "JDBC", "MySQL"],
-    githubUrl: "https://github.com/shivanib2025cse-rgb",
-  }
+    githubUrl: "https://github.com/shivanib2025cse-rgb/BankAccountManagementSystem",
+  },
 ];
 
 export const achievements = [
@@ -99,7 +97,7 @@ export const achievements = [
     title: "Techgium Engineering Challenge",
     organization: "L&T Technology Services",
     description:
-      "Recognized for engineering problem-solving and translating mathematical modeling into practical AI-driven prototypes.",
+      "Recognized for engineering problem-solving and turning ideas into practical AI-driven prototypes.",
   },
   {
     id: "ai-summits",
@@ -108,7 +106,7 @@ export const achievements = [
     title: "AI Summits Participant & Presenter",
     organization: "National AI & Deep Tech Summits",
     description:
-      "Engaged in technical tracks covering computer vision, applied machine learning, and mathematically grounded image processing.",
+      "Engaged in technical tracks covering computer vision, applied machine learning, and emerging AI tools.",
   },
   {
     id: "designathon",

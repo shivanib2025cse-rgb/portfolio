@@ -8,7 +8,7 @@ export default function Skills() {
       <SectionTitle
         eyebrow="Skills"
         title="Technical Stack & Tools"
-        subtitle="Core languages, machine learning libraries, databases, and developer tooling I use to build and research."
+        subtitle="Core languages, machine learning libraries, databases, and developer tooling I use to build."
       />
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
