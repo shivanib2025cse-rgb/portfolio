@@ -11,7 +11,7 @@ export const profile = {
     "Java · Python · React · MySQL",
     "Building Intelligent Systems",
   ],
-  resumeUrl: `${import.meta.env.BASE_URL}resume.pdf`, // Place your resume PDF inside public/resume.pdf
+  resumeUrl: null, // To show a "Download Resume" button, add public/resume.pdf and set this to `${import.meta.env.BASE_URL}resume.pdf`
 };
 
 export const navLinks = [
@@ -41,8 +41,8 @@ export const about = {
   },
   interests: [
     "Artificial Intelligence & ML",
-    "Computer Vision",
-    "Web Development",
+    "Data Science",
+    "Full-Stack Development",
     "Literature",
     "History",
   ],
@@ -51,71 +51,88 @@ export const about = {
 export const skillGroups = [
   {
     category: "Languages",
-    items: ["Python", "Java", "C"],
+    items: ["Python", "Java", "C", "SQL", "JavaScript"],
   },
   {
-    category: "AI / ML",
+    category: "Data Science & ML",
     items: [
-      "PyTorch",
-      "Scikit-learn",
-      "OpenCV",
+      "Pandas",
       "NumPy",
-      "Computer Vision",
+      "Scikit-learn",
+      "Matplotlib",
+      "Seaborn",
+      "SciPy",
+      "Statsmodels",
+      "NLTK",
     ],
   },
   {
     category: "Web Development",
-    items: ["React", "HTML/CSS", "Tailwind CSS"],
+    items: ["React", "HTML/CSS", "Tailwind CSS", "REST APIs"],
   },
   {
     category: "Databases",
-    items: ["MySQL", "JDBC"],
+    items: ["MySQL", "JDBC", "Stored Procedures", "Triggers & Views"],
   },
   {
     category: "Tools & Workflow",
-    items: ["Git", "GitHub", "VS Code"],
+    items: ["Git", "GitHub", "VS Code", "Jupyter", "Google Colab"],
   },
 ];
 
-
 export const projects = [
   {
-    id: "bank-management",
-    title: "Bank Account Management System",
+    id: "novabank",
+    title: "NovaBank — Bank Account Management System",
     description:
-      "Desktop banking application supporting secure customer onboarding, account creation, deposits, withdrawals, fund transfers, and persistent transaction logs backed by a normalized relational schema.",
-    tech: ["Java", "JDBC", "MySQL"],
+      "Full-stack banking platform with a web dashboard and a console CLI. Supports savings & current accounts, deposits, withdrawals, atomic fund transfers, fixed deposits, loans with EMI payments, branch reports, and CSV export of the transaction ledger. Built on a Java REST backend with MySQL stored procedures, triggers, and views.",
+    tech: ["Java", "MySQL", "JDBC", "REST API", "HTML/CSS/JS", "OOP"],
     githubUrl: "https://github.com/shivanib2025cse-rgb/BankAccountManagementSystem",
+  },
+  {
+    id: "fds-record",
+    title: "Foundations of Data Science Lab",
+    description:
+      "20 Jupyter notebook experiments covering data cleaning, handling missing values, exploratory data analysis, visualization, regression and classification models, hypothesis testing, time-series decomposition, and text processing with NLTK.",
+    tech: ["Python", "Pandas", "Scikit-learn", "Seaborn", "Statsmodels", "NLTK"],
+    githubUrl: "https://github.com/shivanib2025cse-rgb/FDS-RECORD",
+  },
+  {
+    id: "daa-record",
+    title: "Design & Analysis of Algorithms Record",
+    description:
+      "Lab record of algorithm design experiments and their complexity analysis, completed as part of the DAA course.",
+    tech: ["Algorithms", "Data Structures", "Complexity Analysis"],
+    githubUrl: "https://github.com/shivanib2025cse-rgb/DAA_RECORD",
   },
 ];
 
 export const achievements = [
   {
     id: "techgium",
-    year: "2026",
-    category: "Innovation Challenge",
-    title: "Techgium Engineering Challenge",
+    category: "Engineering Challenge",
+    title: "Techgium",
     organization: "L&T Technology Services",
-    description:
-      "Recognized for engineering problem-solving and turning ideas into practical AI-driven prototypes.",
+    description: "Award recognition at Techgium, L&T Technology Services' engineering challenge.",
   },
   {
     id: "ai-summits",
-    year: "2025 – 2026",
-    category: "Conferences & Summits",
-    title: "AI Summits Participant & Presenter",
-    organization: "National AI & Deep Tech Summits",
-    description:
-      "Engaged in technical tracks covering computer vision, applied machine learning, and emerging AI tools.",
+    category: "AI Summits",
+    title: "AI Summit Awards",
+    description: "Awards won at AI summits.",
   },
   {
     id: "designathon",
-    year: "2025",
-    category: "Hackathon & Design",
+    category: "Design",
     title: "Designathon Award",
-    organization: "Inter-Collegiate Product & Systems Designathon",
-    description:
-      "Awarded for human-centered system architecture and rapid prototyping under tight hackathon constraints.",
+    description: "Award winner at a Designathon.",
+  },
+  {
+    id: "sih",
+    category: "Hackathon",
+    title: "Smart India Hackathon",
+    organization: "Government of India",
+    description: "Participated in SIH, building hospital management software.",
   },
 ];
 
@@ -137,7 +154,7 @@ export const codingProfiles = [
 ];
 
 export const contact = {
-  email: "shivanibalakathiresan55@gmail.com", // Replace with your preferred email address
+  email: "shivanibalakathiresan55@gmail.com",
   linkedin: "https://www.linkedin.com/in/shivani-balakathiresan-515510396/",
   github: "https://github.com/shivanib2025cse-rgb",
   location: "Chennai, India",

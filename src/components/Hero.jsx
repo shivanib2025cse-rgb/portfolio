@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Download, Sparkles } from "lucide-react";
-import { profile } from "../data/data";
+import { ArrowRight, Download, Github, Sparkles } from "lucide-react";
+import { contact, profile } from "../data/data";
 
 function useTypingEffect(phrases, typingSpeed = 55, deletingSpeed = 30, pauseMs = 2200) {
   const [phraseIndex, setPhraseIndex] = useState(0);
@@ -103,14 +103,26 @@ export default function Hero() {
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </a>
 
-            <a
-              href={profile.resumeUrl}
-              download="Shivani_Balakathiresan_Resume.pdf"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] px-6 py-3.5 text-sm font-semibold text-slate-200 transition hover:border-violet-500/50 hover:bg-violet-500/10 hover:text-white"
-            >
-              <Download className="h-4 w-4 text-violet-400" />
-              <span>Download Resume</span>
-            </a>
+            {profile.resumeUrl ? (
+              <a
+                href={profile.resumeUrl}
+                download="Shivani_Balakathiresan_Resume.pdf"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] px-6 py-3.5 text-sm font-semibold text-slate-200 transition hover:border-violet-500/50 hover:bg-violet-500/10 hover:text-white"
+              >
+                <Download className="h-4 w-4 text-violet-400" />
+                <span>Download Resume</span>
+              </a>
+            ) : (
+              <a
+                href={contact.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] px-6 py-3.5 text-sm font-semibold text-slate-200 transition hover:border-violet-500/50 hover:bg-violet-500/10 hover:text-white"
+              >
+                <Github className="h-4 w-4 text-violet-400" />
+                <span>View GitHub</span>
+              </a>
+            )}
           </motion.div>
         </div>
 

@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Place your resume PDF at `public/resume.pdf` so the **Download Resume** button serves your file directly.
+To show a **Download Resume** button, add your resume at `public/resume.pdf` and set `resumeUrl` in `src/data/data.js`.
 Edit all content (bio, skills, projects, awards, links) in `src/data/data.js`.
 
 ## Deployment

@@ -34,17 +34,21 @@ export default function Achievements() {
                     <Award className="h-3.5 w-3.5" />
                     {item.category}
                   </span>
-                  <span className="text-xs font-semibold tracking-wide text-slate-400">
-                    {item.year}
-                  </span>
+                  {item.year && (
+                    <span className="text-xs font-semibold tracking-wide text-slate-400">
+                      {item.year}
+                    </span>
+                  )}
                 </div>
 
                 <h3 className="mt-4 font-display text-lg font-semibold text-white">
                   {item.title}
                 </h3>
-                <p className="mt-1 text-xs font-medium text-violet-300/90">
-                  {item.organization}
-                </p>
+                {item.organization && (
+                  <p className="mt-1 text-xs font-medium text-violet-300/90">
+                    {item.organization}
+                  </p>
+                )}
                 <p className="mt-3 text-sm leading-relaxed text-slate-400">
                   {item.description}
                 </p>
