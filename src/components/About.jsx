@@ -12,14 +12,14 @@ export default function About() {
         subtitle="Combining a strong foundation in computer science with modern machine learning and software engineering."
       />
 
-      <div className="grid gap-8 lg:grid-cols-12">
+      <div className="flex flex-col gap-8">
         {/* Bio + Interests */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.5 }}
-          className="glass-card rounded-2xl p-6 sm:p-8 lg:col-span-7"
+          className="glass-card rounded-2xl p-6 sm:p-8"
         >
           <div className="space-y-4 text-base leading-relaxed text-slate-300">
             {about.bio.map((paragraph, idx) => (
@@ -51,7 +51,7 @@ export default function About() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="glass-card flex flex-col justify-between rounded-2xl p-6 sm:p-8 lg:col-span-5"
+          className="glass-card rounded-2xl p-6 sm:p-8"
         >
           <div>
             <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400 ring-1 ring-violet-500/30">
@@ -78,6 +78,17 @@ export default function About() {
               <span>•</span>
               <span>{about.education.year}</span>
             </div>
+
+            {about.education.cgpa && (
+              <div className="mt-4 inline-flex items-baseline gap-2 rounded-xl bg-violet-500/10 px-4 py-2 ring-1 ring-violet-500/25">
+                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">
+                  CGPA
+                </span>
+                <span className="font-display text-lg font-semibold text-white">
+                  {about.education.cgpa}
+                </span>
+              </div>
+            )}
 
             <ul className="mt-6 space-y-2.5 border-t border-white/10 pt-5 text-sm text-slate-300">
               {about.education.highlights.map((item) => (

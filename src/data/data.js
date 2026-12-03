@@ -33,6 +33,7 @@ export const about = {
     institution: "Rajalakshmi Engineering College",
     location: "Chennai, Tamil Nadu",
     year: "2nd Year · 2025 – 2029",
+    cgpa: "9.12",
     highlights: [
       "Specialization in Artificial Intelligence & Machine Learning",
       "Hands-on projects in Java, Python, and full-stack web development",
