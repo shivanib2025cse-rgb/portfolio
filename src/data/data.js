@@ -190,6 +190,13 @@ export const achievements = [
 
 export const codingProfiles = [
   {
+    id: "linkedin",
+    platform: "LinkedIn",
+    handle: "shivani-balakathiresan",
+    url: "https://www.linkedin.com/in/shivani-balakathiresan-515510396/",
+    tagline: "My professional profile: education, experience, and certifications.",
+  },
+  {
     id: "leetcode",
     platform: "LeetCode",
     handle: "shivani_20082011",
