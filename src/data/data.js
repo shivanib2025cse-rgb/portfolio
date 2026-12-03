@@ -16,6 +16,7 @@ export const profile = {
 
 export const navLinks = [
   { label: "About", href: "#about" },
+  { label: "Experience", href: "#experience" },
   { label: "Skills", href: "#skills" },
   { label: "Projects", href: "#projects" },
   { label: "Achievements", href: "#achievements" },
@@ -90,25 +91,62 @@ export const projects = [
     tech: ["Java", "MySQL", "JDBC", "REST API", "HTML/CSS/JS", "OOP"],
     githubUrl: "https://github.com/shivanib2025cse-rgb/BankAccountManagementSystem",
   },
+];
+
+export const experience = [
   {
-    id: "fds-record",
-    title: "Foundations of Data Science Lab",
-    description:
-      "20 Jupyter notebook experiments covering data cleaning, handling missing values, exploratory data analysis, visualization, regression and classification models, hypothesis testing, time-series decomposition, and text processing with NLTK.",
-    tech: ["Python", "Pandas", "Scikit-learn", "Seaborn", "Statsmodels", "NLTK"],
-    githubUrl: "https://github.com/shivanib2025cse-rgb/FDS-RECORD",
+    id: "annz",
+    type: "Internship",
+    role: "Intern",
+    organization: "Annz Technology",
+    period: "Nov 2026 – Present",
+    description: "Internship at Annz Technology.",
   },
   {
-    id: "daa-record",
-    title: "Design & Analysis of Algorithms Record",
-    description:
-      "Lab record of algorithm design experiments and their complexity analysis, completed as part of the DAA course.",
-    tech: ["Algorithms", "Data Structures", "Complexity Analysis"],
-    githubUrl: "https://github.com/shivanib2025cse-rgb/DAA_RECORD",
+    id: "enactus",
+    type: "Club Membership",
+    role: "Member, Project Domain",
+    organization: "Enactus · Rajalakshmi Engineering College",
+    period: "2026 – Present",
+    description: "Member of the Project Domain at Enactus, the college club for innovation-driven, social-impact projects.",
   },
 ];
 
 export const achievements = [
+  {
+    id: "nptel",
+    category: "Certification",
+    title: "NPTEL Certification",
+    organization: "NPTEL (IITs & IISc)",
+    description: "Earned an NPTEL online course certification.",
+  },
+  {
+    id: "intel",
+    category: "Certification",
+    title: "Intel Certification",
+    organization: "Intel",
+    description: "Recognised through an Intel learning program.",
+  },
+  {
+    id: "tech-fiesta-coding",
+    category: "Coding Contest",
+    title: "Common Coding Challenge",
+    organization: "Tech Fiesta",
+    description: "Competed in the Common Coding Challenge at Tech Fiesta.",
+  },
+  {
+    id: "tech-fiesta-dual",
+    category: "Coding Contest",
+    title: "Dual Programmers",
+    organization: "Tech Fiesta",
+    description: "Pair-programming contest at Tech Fiesta.",
+  },
+  {
+    id: "agentic-ai",
+    category: "Workshop",
+    title: "Agentic AI Workshop",
+    description: "Hands-on workshop on building agentic AI systems.",
+  },
   {
     id: "techgium",
     category: "Engineering Challenge",

@@ -8,8 +8,8 @@ export default function Achievements() {
     <section id="achievements" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
       <SectionTitle
         eyebrow="Achievements"
-        title="Competitions, Summits & Milestones"
-        subtitle="Highlights from national engineering challenges, designathons, and AI summits."
+        title="Awards, Certifications & Workshops"
+        subtitle="Highlights from coding contests, certifications, workshops, hackathons, and AI summits."
       />
 
       <div className="relative ml-3 border-l border-violet-500/30 pl-8 sm:ml-4 sm:pl-10">
