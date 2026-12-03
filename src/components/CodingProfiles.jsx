@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowUpRight, Code2, Github } from "lucide-react";
+import { ArrowUpRight, Code2, Github, Linkedin } from "lucide-react";
 import { codingProfiles } from "../data/data";
 import SectionTitle from "./ui/SectionTitle";
 
@@ -7,15 +7,15 @@ export default function CodingProfiles() {
   return (
     <section id="profiles" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
       <SectionTitle
-        eyebrow="Coding Profiles"
-        title="Code & Algorithmic Practice"
-        subtitle="Follow my repositories, open-source builds, and problem-solving progress."
+        eyebrow="Profiles"
+        title="Social Media Platforms"
+        subtitle="Connect with me and follow my work across platforms."
       />
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {codingProfiles.map((item, idx) => {
-          const isGithub = item.id === "github";
-          const Icon = isGithub ? Github : Code2;
+          const icons = { github: Github, linkedin: Linkedin };
+          const Icon = icons[item.id] || Code2;
 
           return (
             <motion.a
