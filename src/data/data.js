@@ -105,10 +105,10 @@ export const experience = [
   {
     id: "enactus",
     type: "Club Membership",
-    role: "Member, Project Domain",
+    role: "Tech Research Member",
     organization: "Enactus · Rajalakshmi Engineering College",
     period: "2026 – Present",
-    description: "Member of the Project Domain at Enactus, the college club for innovation-driven, social-impact projects.",
+    description: "Tech Research Member at Enactus, the college club for innovation-driven, social-impact projects.",
   },
 ];
 
@@ -150,6 +150,7 @@ export const achievements = [
     category: "Certification",
     title: "Introduction to Semiconductors",
     organization: "Intel",
+    year: "1 Dec 2026",
     description: "Completed Intel's Introduction to Semiconductors certification.",
   },
   {
