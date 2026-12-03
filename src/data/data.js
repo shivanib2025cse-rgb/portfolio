@@ -114,6 +114,14 @@ export const experience = [
 
 export const achievements = [
   {
+    id: "intel",
+    category: "Certification",
+    title: "Introduction to Semiconductors",
+    organization: "Intel",
+    year: "1 Dec 2026",
+    description: "Completed Intel's Introduction to Semiconductors certification.",
+  },
+  {
     id: "nptel",
     category: "Certification",
     title: "Internet of Things — Elite + Gold",
@@ -144,14 +152,6 @@ export const achievements = [
     organization: "Tech Fiesta · Chennai Institute of Technology",
     year: "7 Aug 2026",
     description: "Participated in a hands-on workshop on building agentic AI systems.",
-  },
-  {
-    id: "intel",
-    category: "Certification",
-    title: "Introduction to Semiconductors",
-    organization: "Intel",
-    year: "1 Dec 2026",
-    description: "Completed Intel's Introduction to Semiconductors certification.",
   },
   {
     id: "aws-workshop",
