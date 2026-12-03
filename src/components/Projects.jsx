@@ -8,10 +8,10 @@ export default function Projects() {
       <SectionTitle
         eyebrow="Projects"
         title="Selected Engineering Builds"
-        subtitle="Systems spanning relational database engineering, multi-robot digital-twin simulations, and healthcare software."
+        subtitle="Full-stack software backed by solid relational database engineering."
       />
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid max-w-2xl gap-6">
         {projects.map((project, index) => (
           <ProjectCard key={project.id} project={project} index={index} />
         ))}

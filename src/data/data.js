@@ -16,6 +16,7 @@ export const profile = {
 
 export const navLinks = [
   { label: "About", href: "#about" },
+  { label: "Experience", href: "#experience" },
   { label: "Skills", href: "#skills" },
   { label: "Projects", href: "#projects" },
   { label: "Achievements", href: "#achievements" },
@@ -33,6 +34,7 @@ export const about = {
     institution: "Rajalakshmi Engineering College",
     location: "Chennai, Tamil Nadu",
     year: "2nd Year · 2025 – 2029",
+    cgpa: "9.12",
     highlights: [
       "Specialization in Artificial Intelligence & Machine Learning",
       "Hands-on projects in Java, Python, and full-stack web development",
@@ -89,25 +91,75 @@ export const projects = [
     tech: ["Java", "MySQL", "JDBC", "REST API", "HTML/CSS/JS", "OOP"],
     githubUrl: "https://github.com/shivanib2025cse-rgb/BankAccountManagementSystem",
   },
+];
+
+export const experience = [
   {
-    id: "fds-record",
-    title: "Foundations of Data Science Lab",
-    description:
-      "20 Jupyter notebook experiments covering data cleaning, handling missing values, exploratory data analysis, visualization, regression and classification models, hypothesis testing, time-series decomposition, and text processing with NLTK.",
-    tech: ["Python", "Pandas", "Scikit-learn", "Seaborn", "Statsmodels", "NLTK"],
-    githubUrl: "https://github.com/shivanib2025cse-rgb/FDS-RECORD",
+    id: "annz",
+    type: "Internship",
+    role: "Full Stack Development Intern",
+    organization: "Annz Technology",
+    period: "Nov 2026 – Present",
+    description: "Working on full-stack development at Annz Technology.",
   },
   {
-    id: "daa-record",
-    title: "Design & Analysis of Algorithms Record",
-    description:
-      "Lab record of algorithm design experiments and their complexity analysis, completed as part of the DAA course.",
-    tech: ["Algorithms", "Data Structures", "Complexity Analysis"],
-    githubUrl: "https://github.com/shivanib2025cse-rgb/DAA_RECORD",
+    id: "enactus",
+    type: "Club Membership",
+    role: "Tech Research Member",
+    organization: "Enactus · Rajalakshmi Engineering College",
+    period: "2026 – Present",
+    description: "Tech Research Member at Enactus, the college club for innovation-driven, social-impact projects.",
   },
 ];
 
 export const achievements = [
+  {
+    id: "intel",
+    category: "Certification",
+    title: "Introduction to Semiconductors",
+    organization: "Intel",
+    year: "1 Dec 2026",
+    description: "Completed Intel's Introduction to Semiconductors certification.",
+  },
+  {
+    id: "nptel",
+    category: "Certification",
+    title: "Internet of Things — Elite + Gold",
+    organization: "NPTEL",
+    year: "Jul – Oct 2026",
+    description: "Scored 97% in the NPTEL Internet of Things course, earning Elite + Gold certification.",
+  },
+  {
+    id: "tech-fiesta-coding",
+    category: "Coding Contest",
+    title: "Common Coding Challenge",
+    organization: "Tech Fiesta · Chennai Institute of Technology",
+    year: "7 Aug 2026",
+    description: "Participated in the Common Coding Challenge at Tech Fiesta.",
+  },
+  {
+    id: "tech-fiesta-dual",
+    category: "Coding Contest",
+    title: "Dual Programmers",
+    organization: "Tech Fiesta · Chennai Institute of Technology",
+    year: "7 Aug 2026",
+    description: "Participated in Dual Programmers, a pair-programming contest at Tech Fiesta.",
+  },
+  {
+    id: "agentic-ai",
+    category: "Workshop",
+    title: "Agentic AI Workshop",
+    organization: "Tech Fiesta · Chennai Institute of Technology",
+    year: "7 Aug 2026",
+    description: "Participated in a hands-on workshop on building agentic AI systems.",
+  },
+  {
+    id: "aws-workshop",
+    category: "Workshop",
+    title: "AWS Workshop",
+    year: "9 Feb 2026",
+    description: "Participated in a workshop on Amazon Web Services (AWS) cloud.",
+  },
   {
     id: "techgium",
     category: "Engineering Challenge",
