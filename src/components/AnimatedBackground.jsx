@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import AsciiButterflies from "./AsciiButterflies";
 import Constellations from "./Constellations";
+import AsciiFlowers from "./AsciiFlowers";
 
 export default function AnimatedBackground() {
   const canvasRef = useRef(null);
@@ -115,6 +116,9 @@ export default function AnimatedBackground() {
 
       {/* Named constellations: Orion, Ursa Major, Cassiopeia and more */}
       <Constellations />
+
+      {/* ASCII flowers along both sides */}
+      <AsciiFlowers />
 
       {/* ASCII butterflies in the same violet */}
       <AsciiButterflies />
