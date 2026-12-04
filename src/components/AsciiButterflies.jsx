@@ -28,17 +28,12 @@ function makeButterfly(width, height) {
     x: Math.random() * width,
     y: Math.random() * height,
     heading: Math.random() * Math.PI * 2,
-    speed: 60 + Math.random() * 30,
+    speed: 26 + Math.random() * 22,
     size,
     phase: Math.random() * Math.PI * 2,
-    flapRate: 13 + Math.random() * 4,
+    flapRate: 7 + Math.random() * 3,
     wobble: Math.random() * 1000,
     scare: 0,
-    wanderDir: Math.random() * Math.PI * 2, // the way it currently wants to go
-    nextWander: 0, // when it picks a new direction
-    glide: 0, // seconds left in a glide
-    nextGlide: 3 + Math.random() * 4, // seconds of flapping before the next glide
-    bob: 0, // up-and-down from each wing beat
   };
 }
 
@@ -106,7 +101,7 @@ export default function AsciiButterflies() {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      const count = width < 1100 ? 2 : 3;
+      const count = width < 640 ? 3 : width < 1100 ? 4 : 6;
       while (flock.length < count) flock.push(makeButterfly(width, height));
       flock.length = count;
     };
@@ -126,37 +121,18 @@ export default function AsciiButterflies() {
       }
     };
 
-    const turnToward = (b, angle, rate, dt) => {
-      let diff = angle - b.heading;
-      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      b.heading += Math.max(-rate * dt, Math.min(rate * dt, diff));
-    };
-
-    // Lively, garden-butterfly flight: quick flapping, a jittery zig-zag
-    // path with a new little swerve every fraction of a second, a bob on
-    // each wing beat, the odd sudden dart and a rare brief glide
     const update = (b, dt, t, i) => {
-      // Zig-zag: a small swerve left or right every 0.2-0.5 s,
-      // and now and then a sharper dart
-      if (t > b.nextWander) {
-        const dart = Math.random() < 0.12;
-        const side = b.lastSwerve > 0 ? -1 : 1; // alternate for a zig-zag
-        b.lastSwerve = side;
-        b.wanderDir = b.heading + side * (dart ? 1.4 : 0.35 + Math.random() * 0.4);
-        b.nextWander = t + 0.2 + Math.random() * 0.3;
-        if (dart) b.dart = 0.35;
-      }
-      b.dart = Math.max(0, (b.dart || 0) - dt);
-      let wantX = Math.cos(b.wanderDir);
-      let wantY = Math.sin(b.wanderDir);
+      // Gentle wandering
+      b.heading += Math.sin(t * 0.6 + b.wobble) * 0.9 * dt;
 
       // Stay spread out: each butterfly has its own patch of sky, evenly
-      // spaced and slowly drifting, and keeps clear of the others
+      // spaced across the screen and slowly drifting, and keeps clear of
+      // the others, so they never all gather on one side
       const n = flock.length;
       const homeX = (((i + 0.5) / n + t * 0.01) % 1) * width;
       const homeY = height * (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(t * 0.05 + i * 2.1)));
-      wantX += ((homeX - b.x) / width) * 1.5;
-      wantY += ((homeY - b.y) / height) * 1.5;
+      let steerX = ((homeX - b.x) / width) * 1.5;
+      let steerY = ((homeY - b.y) / height) * 1.5;
       const keepAway = Math.min(width, height) * 0.3;
       for (const o of flock) {
         if (o === b) continue;
@@ -165,57 +141,38 @@ export default function AsciiButterflies() {
         const d = Math.hypot(ox, oy);
         if (d > 0 && d < keepAway) {
           const w = 1 - d / keepAway;
-          wantX += (ox / d) * w;
-          wantY += (oy / d) * w;
+          steerX += (ox / d) * w;
+          steerY += (oy / d) * w;
         }
       }
-      // Turn back gently near the edges instead of flying off
-      const edge = b.size * 1.2;
-      if (b.x < edge) wantX += 1.5;
-      if (b.x > width - edge) wantX -= 1.5;
-      if (b.y < edge) wantY += 1.5;
-      if (b.y > height - edge) wantY -= 1.5;
+      const pull = Math.min(1, Math.hypot(steerX, steerY));
+      if (pull > 0.05) {
+        let turn = Math.atan2(steerY, steerX) - b.heading;
+        turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+        b.heading += turn * 0.9 * pull * dt;
+      }
 
       // Flee from the cursor
       const dx = b.x - mouse.x;
       const dy = b.y - mouse.y;
       const dist = Math.hypot(dx, dy);
       if (dist < 150) b.scare = Math.max(b.scare, 1 - dist / 150);
-      b.scare = Math.max(0, b.scare - dt * 0.7);
       if (b.scare > 0.05) {
-        wantX += (dx / (dist || 1)) * 4 * b.scare;
-        wantY += (dy / (dist || 1)) * 4 * b.scare;
-        b.glide = 0; // no gliding while escaping
+        const away = Math.atan2(dy, dx);
+        let diff = away - b.heading;
+        diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+        b.heading += diff * Math.min(1, 6 * dt) * b.scare;
       }
+      b.scare = Math.max(0, b.scare - dt * 0.7);
 
-      // Quick, fluttery turns
-      turnToward(b, Math.atan2(wantY, wantX), 3.2 + 4 * b.scare, dt);
-
-      // Flap for a while, then glide for a moment
-      if (b.glide > 0) {
-        b.glide -= dt;
-        b.phase += b.flapRate * 0.12 * dt; // wings nearly still
-      } else {
-        b.phase += b.flapRate * (1 + 1.5 * b.scare) * dt;
-        b.nextGlide -= dt;
-        if (b.nextGlide <= 0) {
-          b.glide = 0.25 + Math.random() * 0.3;
-          b.nextGlide = 3 + Math.random() * 4;
-        }
-      }
-
-      // Mostly sideways flight; gliding is slower and sinks a little
-      const gliding = b.glide > 0;
-      const speed =
-        b.speed * (gliding ? 0.7 : 1) * (b.dart > 0 ? 1.8 : 1) * (1 + 1.5 * b.scare);
+      const speed = b.speed * (1 + 2.2 * b.scare);
       b.x += Math.cos(b.heading) * speed * dt;
-      b.y += (Math.sin(b.heading) * 0.65 * speed + (gliding ? 10 : 0)) * dt;
+      b.y += Math.sin(b.heading) * speed * dt;
 
-      // Each wing beat lifts it a little: a gentle bob
-      const targetBob = gliding ? 0 : Math.sin(b.phase) * 9;
-      b.bob += (targetBob - b.bob) * Math.min(1, 16 * dt);
+      // Butterflies bob up and down a little as they flap
+      b.phase += b.flapRate * (1 + 1.5 * b.scare) * dt;
 
-      // If it does leave the screen (for example while fleeing), bring it back
+      // Wrap around the screen edges
       const m = b.size * 1.6;
       if (b.x < -m) b.x = width + m;
       if (b.x > width + m) b.x = -m;
@@ -231,7 +188,7 @@ export default function AsciiButterflies() {
       const open = 0.5 + 0.5 * Math.cos(b.phase); // 1 open, 0 closed
       const light = 0.55 + 0.45 * open; // wings catch more light when open
       const col0 = Math.round(b.x / CELL_W);
-      const row0 = Math.round((b.y + b.bob) / CELL_H);
+      const row0 = Math.round(b.y / CELL_H);
       const halfCols = Math.ceil((b.size * 1.05) / CELL_W);
       const halfRows = Math.ceil((b.size * 0.85) / CELL_H);
       const at = (col, row, ch, color, alpha) => {
