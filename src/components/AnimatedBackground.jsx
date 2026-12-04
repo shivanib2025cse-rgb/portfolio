@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
-import AsciiButterflies from "./AsciiButterflies";
 import Constellations from "./Constellations";
 import StarEffects from "./StarEffects";
 import CelestialSky from "./CelestialSky";
+import AuroraBorealis from "./AuroraBorealis";
 
 export default function AnimatedBackground() {
   const canvasRef = useRef(null);
@@ -97,6 +97,9 @@ export default function AnimatedBackground() {
       {/* Deep space: starfield, nebulae, galaxy, planets, moon and comets */}
       <CelestialSky />
 
+      {/* Aurora borealis: waving curtains of green, teal, violet and pink light */}
+      <AuroraBorealis />
+
       {/* Subtle coordinate grid */}
       <div
         className="absolute inset-0 opacity-[0.18]"
@@ -120,9 +123,6 @@ export default function AnimatedBackground() {
 
       {/* Named constellations: Orion, Ursa Major, Cassiopeia and more */}
       <Constellations />
-
-      {/* ASCII butterflies in the same violet */}
-      <AsciiButterflies />
 
       {/* Shooting stars (the cursor trail and click burst sit on top of the page, in App) */}
       <StarEffects pointerOn={false} />
