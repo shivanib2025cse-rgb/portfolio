@@ -11,8 +11,6 @@ const CELL_W = 8; // px per character column
 const CELL_H = 12; // px per character row
 const FONT = '11px "JetBrains Mono", "Fira Code", ui-monospace, Menlo, monospace';
 
-// Sparse glyphs for lit wing, dense glyphs for shadowed wing.
-const RAMP = ".:-=+*#%@";
 
 // Same purple family as the rest of the site (Tailwind violet).
 const COLORS = {
@@ -45,31 +43,30 @@ function makeButterfly(width, height) {
 function sample(u, v, open) {
   const av = Math.abs(v);
 
-  // Body
-  if (av < 0.07 && u > -0.62 && u < 0.5) return { part: "body", shade: 0.4 };
-  // Head
-  if ((u - 0.56) ** 2 + v * v < 0.012) return { part: "body", shade: 0.6 };
+  // Body and head
+  if (av < 0.07 && u > -0.42 && u < 0.5) return { part: "body" };
+  if ((u - 0.56) ** 2 + v * v < 0.012) return { part: "body" };
 
-  // Wings get narrower as they close.
-  const squeeze = 0.18 + 0.82 * open;
+  // Wings get narrower as they close
+  const squeeze = 0.2 + 0.8 * open;
   const w = av / squeeze;
+  if (w < 0.1) return null;
 
-  // Forewing (front, larger) and hindwing (back, rounder)
-  const fore = ((u - 0.18) / 0.42) ** 2 + ((w - 0.58) / 0.5) ** 2;
-  const hind = ((u + 0.36) / 0.34) ** 2 + ((w - 0.42) / 0.38) ** 2;
+  // Upper wings sweep up and out, lower wings are smaller and hang down
+  const fu = u - 0.12 - 0.35 * (w - 0.5);
+  const fore = (fu / 0.36) ** 2 + ((w - 0.58) / 0.5) ** 2;
+  const hu = u + 0.3 + 0.2 * (w - 0.4);
+  const hind = (hu / 0.26) ** 2 + ((w - 0.4) / 0.34) ** 2;
   const d = Math.min(fore, hind);
-  if (d > 1 || w < 0.06) return null;
+  if (d > 1) return null;
 
-  // Wing spots
-  const spot1 = ((u - 0.26) / 0.1) ** 2 + ((w - 0.66) / 0.12) ** 2;
-  const spot2 = ((u + 0.38) / 0.08) ** 2 + ((w - 0.44) / 0.09) ** 2;
-  if (spot1 < 1 || spot2 < 1) return { part: "spot", shade: 0.15 };
+  // One eye-spot on each upper wing, a smaller one on each lower wing
+  if ((fu / 0.09) ** 2 + ((w - 0.68) / 0.11) ** 2 < 1) return { part: "spot" };
+  if ((hu / 0.07) ** 2 + ((w - 0.45) / 0.08) ** 2 < 1) return { part: "spot" };
 
-  if (d > 0.72) return { part: "edge", shade: 0.85 + (d - 0.72) * 0.5 };
-
-  // Veins: darker near the body, lighter towards the tips
-  const shade = 0.25 + 0.4 * (1 - w) + 0.15 * (1 - open);
-  return { part: "wing", shade: Math.min(0.75, shade) };
+  // A continuous outline, then the wing fill
+  if (d > 0.5) return { part: "edge" };
+  return { part: "wing" };
 }
 
 export default function AsciiButterflies() {
@@ -183,70 +180,48 @@ export default function AsciiButterflies() {
       if (b.y > height + m) b.y = -m;
     };
 
+    // Drawn upright and mirror-symmetric, with one glyph per part, so every
+    // butterfly has the same tidy shape: * outline, : wing fill, o spots,
+    // | body, @ head and \ / antennae. Only the flap and position change.
+    const GLYPH = { edge: "*", wing: "+", spot: "@" };
     const drawButterfly = (b) => {
       const open = 0.5 + 0.5 * Math.cos(b.phase); // 1 open, 0 closed
-      const cos = Math.cos(b.heading);
-      const sin = Math.sin(b.heading);
-      const r = b.size * 1.05;
+      const light = 0.55 + 0.45 * open; // wings catch more light when open
+      const col0 = Math.round(b.x / CELL_W);
+      const row0 = Math.round(b.y / CELL_H);
+      const halfCols = Math.ceil((b.size * 1.05) / CELL_W);
+      const halfRows = Math.ceil((b.size * 0.85) / CELL_H);
+      const at = (col, row, ch, color, alpha) => {
+        ctx.fillStyle = rgba(color, alpha);
+        ctx.fillText(ch, col * CELL_W + CELL_W / 2, row * CELL_H + CELL_H / 2);
+      };
 
-      const c0 = Math.floor((b.x - r) / CELL_W);
-      const c1 = Math.ceil((b.x + r) / CELL_W);
-      const r0 = Math.floor((b.y - r) / CELL_H);
-      const r1 = Math.ceil((b.y + r) / CELL_H);
-
-      // Wings catch more light when they are open
-      const light = 0.55 + 0.45 * open;
-
-      for (let row = r0; row <= r1; row++) {
-        for (let col = c0; col <= c1; col++) {
-          const cx = col * CELL_W + CELL_W / 2;
-          const cy = row * CELL_H + CELL_H / 2;
-          const px = cx - b.x;
-          const py = cy - b.y;
-          // Into the butterfly's frame
-          const u = (px * cos + py * sin) / b.size;
-          const v = (-px * sin + py * cos) / b.size;
+      for (let dr = -halfRows; dr <= halfRows; dr++) {
+        // u runs along the body (head is up), v across it
+        const u = (-dr * CELL_H) / b.size;
+        for (let dc = 0; dc <= halfCols; dc++) {
+          const v = (dc * CELL_W) / b.size;
           const hit = sample(u, v, open);
           if (!hit) continue;
-
-          let ch;
-          let color;
-          let alpha;
           if (hit.part === "body") {
-            ch = Math.abs(sin) > 0.7 ? "|" : Math.abs(cos) > 0.7 ? "=" : "%";
-            color = COLORS.body;
-            alpha = 0.6;
-          } else {
-            const dark = Math.min(1, hit.shade + (1 - light) * 0.35);
-            ch = RAMP[Math.min(RAMP.length - 1, Math.floor(dark * RAMP.length))];
-            color = COLORS[hit.part];
-            alpha =
-              hit.part === "spot" ? 0.55 : hit.part === "edge" ? 0.45 : 0.22 + 0.22 * light;
+            if (dc === 0) at(col0, row0 + dr, u > 0.5 ? "@" : "|", COLORS.body, 0.7);
+            continue;
           }
-          ctx.fillStyle = rgba(color, alpha);
-          ctx.fillText(ch, cx, cy);
+          if (dc === 0) continue; // the body column belongs to the body
+          const alpha =
+            hit.part === "spot" ? 0.8 : hit.part === "edge" ? 0.75 : 0.3 + 0.25 * light;
+          // the same glyph on both sides keeps the wings symmetric
+          at(col0 + dc, row0 + dr, GLYPH[hit.part], COLORS[hit.part], alpha);
+          at(col0 - dc, row0 + dr, GLYPH[hit.part], COLORS[hit.part], alpha);
         }
       }
 
-      // Antennae: two short strokes from the head
-      const hx = b.x + cos * b.size * 0.62;
-      const hy = b.y + sin * b.size * 0.62;
-      ctx.fillStyle = rgba(COLORS.body, 0.5);
-      for (const side of [-1, 1]) {
-        const a = b.heading + side * 0.45;
-        for (let k = 1; k <= 2; k++) {
-          const ax = hx + Math.cos(a) * k * CELL_W * 1.3;
-          const ay = hy + Math.sin(a) * k * CELL_H * 0.9;
-          const col = Math.floor(ax / CELL_W);
-          const row = Math.floor(ay / CELL_H);
-          const slope = Math.cos(a) * Math.sin(a);
-          ctx.fillText(
-            k === 2 ? "o" : slope > 0 ? "\\" : "/",
-            col * CELL_W + CELL_W / 2,
-            row * CELL_H + CELL_H / 2
-          );
-        }
-      }
+      // Antennae, mirrored above the head
+      const headRow = row0 - Math.round((b.size * 0.6) / CELL_H);
+      at(col0 - 1, headRow - 1, "\\", COLORS.body, 0.55);
+      at(col0 + 1, headRow - 1, "/", COLORS.body, 0.55);
+      at(col0 - 2, headRow - 2, "o", COLORS.body, 0.55);
+      at(col0 + 2, headRow - 2, "o", COLORS.body, 0.55);
     };
 
     const tick = (now) => {
