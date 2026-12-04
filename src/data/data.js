@@ -161,6 +161,20 @@ export const achievements = [
     description: "Participated in a workshop on Amazon Web Services (AWS) cloud.",
   },
   {
+    id: "video-editing-workshop",
+    category: "Workshop",
+    title: "Video Editing Workshop",
+    year: "7 Jan 2026",
+    description: "Participated in a workshop on video editing.",
+  },
+  {
+    id: "cybersecurity-workshop",
+    category: "Workshop",
+    title: "Cybersecurity Workshop",
+    year: "2 Sep 2025",
+    description: "Participated in a workshop on cybersecurity.",
+  },
+  {
     id: "techgium",
     category: "Engineering Challenge",
     title: "Techgium",
