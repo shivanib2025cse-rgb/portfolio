@@ -12,7 +12,7 @@ import Footer from "./components/Footer";
 
 export default function App() {
   return (
-    <div className="relative min-h-screen overflow-x-hidden text-slate-100">
+    <div className="relative isolate min-h-screen overflow-x-hidden text-slate-100">
       <AnimatedBackground />
       <Navbar />
       <main>

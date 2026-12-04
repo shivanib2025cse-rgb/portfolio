@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import AsciiButterflies from "./AsciiButterflies";
 
 export default function AnimatedBackground() {
   const canvasRef = useRef(null);
@@ -110,6 +111,9 @@ export default function AnimatedBackground() {
 
       {/* Subtle constellation canvas */}
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+
+      {/* ASCII butterflies in the same violet */}
+      <AsciiButterflies />
     </div>
   );
 }
