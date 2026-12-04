@@ -125,12 +125,12 @@ export default function AnimatedBackground() {
       {/* Shooting stars (the cursor trail and click burst sit on top of the page, in App) */}
       <StarEffects pointerOn={false} />
 
+      {/* Purple point-cloud butterflies, behind the aurora so it stays unbroken */}
+      <Butterflies />
+
       {/* Aurora borealis, in front of the stars, comets, shooting stars and
           click glows, so those flashes pass behind it instead of cutting through */}
       <AuroraBorealis />
-
-      {/* Purple point-cloud butterflies drifting across the sky */}
-      <Butterflies />
 
       {/* Readability: darken the sky behind the content column so text stands out,
           while the sides stay bright and colourful */}
