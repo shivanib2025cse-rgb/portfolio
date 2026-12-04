@@ -62,11 +62,15 @@ function makeWings(density) {
 
 // ---------- 2. Flight ----------
 
+// The aurora fills the upper sky, so butterflies stay below this line
+// (a fraction of the screen height) and never cut through it
+const TOP = 0.55;
+
 function makeButterfly(w, h, density) {
   return {
     ...makeWings(density),
     x: Math.random() * w,
-    y: Math.random() * h,
+    y: h * (TOP + Math.random() * (1 - TOP)),
     size: 14 + Math.random() * 14,
     heading: Math.random() * Math.PI * 2,
     speed: 22 + Math.random() * 22, // px per second
@@ -80,14 +84,22 @@ function makeButterfly(w, h, density) {
 function step(bf, t, dt, w, h) {
   // Wandering heading from a few slow sines; turn rate drives the lean.
   const s = bf.seed;
-  const turn = 0.9 * Math.sin(t * 0.7 + s) + 0.5 * Math.sin(t * 1.9 + s * 2.3);
+  let turn = 0.9 * Math.sin(t * 0.7 + s) + 0.5 * Math.sin(t * 1.9 + s * 2.3);
+  // Steer back into the lower sky when drifting too high or too low.
+  const top = h * TOP;
+  const bottom = h - 30;
+  if (bf.y < top + 40 || bf.y > bottom - 40) {
+    const want = bf.y < top + 40 ? Math.PI : 0; // PI = downwards, 0 = upwards
+    const diff = Math.atan2(Math.sin(want - bf.heading), Math.cos(want - bf.heading));
+    turn += diff * 2.5;
+  }
   bf.heading += turn * dt;
   bf.turn = turn;
   bf.x += Math.sin(bf.heading) * bf.speed * dt;
   bf.y -= Math.cos(bf.heading) * bf.speed * dt;
+  bf.y = Math.max(top, Math.min(bottom, bf.y));
   const m = 60;
   if (bf.x < -m) bf.x = w + m; else if (bf.x > w + m) bf.x = -m;
-  if (bf.y < -m) bf.y = h + m; else if (bf.y > h + m) bf.y = -m;
 }
 
 function draw(ctx, bf, t, colors) {
