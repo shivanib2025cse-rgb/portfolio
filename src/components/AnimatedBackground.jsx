@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import AsciiButterflies from "./AsciiButterflies";
 import Constellations from "./Constellations";
-import AsciiFlowers from "./AsciiFlowers";
 import StarEffects from "./StarEffects";
 
 export default function AnimatedBackground() {
@@ -117,9 +116,6 @@ export default function AnimatedBackground() {
 
       {/* Named constellations: Orion, Ursa Major, Cassiopeia and more */}
       <Constellations />
-
-      {/* ASCII flowers along both sides */}
-      <AsciiFlowers />
 
       {/* ASCII butterflies in the same violet */}
       <AsciiButterflies />
