@@ -24,25 +24,31 @@ const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`;
 
 function makeFlowers(width, height) {
   const side = (width - CONTENT_WIDTH) / 2;
-  // Phones and small laptops have no side margins: no flowers there
-  if (side < 70) return [];
-  const narrow = side < 130;
-  const perSide = narrow ? 2 : 3;
+  // Phones and tablets have no side margins: no flowers there
+  if (side < 36) return [];
+  const perSide = side < 90 ? 1 : side < 130 ? 2 : 3;
+  const small = side < 90;
   const flowers = [];
 
   for (const dir of [-1, 1]) {
     for (let i = 0; i < perSide; i++) {
-      // Spread the flowers across the side margin (or the corner on small screens)
-      const span = Math.max(40, side - 40);
-      const offset = 30 + (span * (i + 0.5)) / perSide;
+      // Spread the flowers across the side margin
+      const offset =
+        perSide === 1 ? side / 2 : 30 + ((side - 40) * (i + 0.5)) / perSide;
       const baseX = dir < 0 ? offset : width - offset;
-      const tall = (narrow ? [0.5, 0.3] : [0.62, 0.42, 0.28])[i] + Math.random() * 0.08;
+      const heights = perSide === 1 ? [0.5] : perSide === 2 ? [0.5, 0.3] : [0.62, 0.42, 0.28];
+      const tall = heights[i] + Math.random() * 0.08;
+      const radius = small
+        ? Math.min(22, side / 2 - 6)
+        : perSide === 2
+          ? 26 + Math.random() * 6
+          : 34 + Math.random() * 14;
       flowers.push({
         baseX,
         // lean towards the edge of the screen, away from the content
-        lean: dir * (4 + Math.random() * 12),
+        lean: small ? 0 : dir * (4 + Math.random() * 12),
         h: tall * height,
-        radius: narrow ? 26 + Math.random() * 6 : 34 + Math.random() * 14,
+        radius,
         petals: 5 + Math.floor(Math.random() * 3),
         spin: (Math.random() - 0.5) * 0.25,
         phase: Math.random() * Math.PI * 2,
