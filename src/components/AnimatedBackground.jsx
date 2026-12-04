@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import AsciiButterflies from "./AsciiButterflies";
 import Constellations from "./Constellations";
 import StarEffects from "./StarEffects";
+import CelestialSky from "./CelestialSky";
 
 export default function AnimatedBackground() {
   const canvasRef = useRef(null);
@@ -93,6 +94,9 @@ export default function AnimatedBackground() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#07070b]"
     >
+      {/* Deep space: starfield, nebulae, galaxy, planets, moon and comets */}
+      <CelestialSky />
+
       {/* Subtle coordinate grid */}
       <div
         className="absolute inset-0 opacity-[0.18]"
