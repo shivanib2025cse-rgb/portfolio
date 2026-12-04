@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Download, Github, Sparkles } from "lucide-react";
 import { contact, profile } from "../data/data";
+import photo from "../assets/shivani.jpg";
 
 function useTypingEffect(phrases, typingSpeed = 55, deletingSpeed = 30, pauseMs = 2200) {
   const [phraseIndex, setPhraseIndex] = useState(0);
@@ -131,10 +132,9 @@ export default function Hero() {
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, delay: 0.2 }}
-          aria-hidden="true"
           className="hidden justify-center lg:col-span-4 lg:flex"
         >
-          <div className="relative flex h-72 w-72 items-center justify-center">
+          <div className="relative flex h-80 w-80 items-center justify-center">
             <div className="absolute inset-0 rounded-full bg-violet-600/15 blur-3xl" />
             <motion.div
               animate={{ rotate: 360 }}
@@ -146,14 +146,11 @@ export default function Hero() {
               transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
               className="absolute inset-10 rounded-full border border-violet-400/25"
             />
-            <div className="glass-card relative flex h-40 w-40 flex-col items-center justify-center rounded-full text-center shadow-glow">
-              <span className="font-display text-2xl font-bold text-violet-300">
-                {"</>"}
-              </span>
-              <span className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-slate-300">
-                AI × Code
-              </span>
-            </div>
+            <img
+              src={photo}
+              alt="Shivani B"
+              className="relative h-56 w-56 rounded-2xl object-cover ring-2 ring-violet-400/60 shadow-glow"
+            />
           </div>
         </motion.div>
       </div>
