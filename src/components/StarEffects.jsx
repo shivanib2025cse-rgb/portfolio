@@ -1,12 +1,13 @@
 import { useEffect, useRef } from "react";
 
 /*
-  Two star effects on one canvas:
+  Star effects on one canvas:
   1. Star burst: a click anywhere breaks a star into sparks that fly
      out, fall a little and fade.
   2. Shooting stars: every few seconds a star streaks across the sky
      and breaks into a trail of sparks.
-  Both are turned off for visitors who ask for reduced motion.
+  3. Cursor trail: small stars sparkle and fall behind the cursor as it moves.
+  All are turned off for visitors who ask for reduced motion.
 */
 
 const GLYPHS = ["✦", "✧", "*", "+", "·"];
@@ -19,7 +20,7 @@ const SPARK_COLORS = [
 const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`;
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-export default function StarEffects() {
+export default function StarEffects({ meteorsOn = true, pointerOn = true, className = "absolute inset-0 h-full w-full" }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -32,7 +33,7 @@ export default function StarEffects() {
     let height = 0;
     let frame;
     let last = performance.now();
-    let nextShooting = last + 2500;
+    let nextShooting = meteorsOn ? last + 2500 : Infinity;
     const sparks = [];
     const flashes = [];
     const meteors = [];
@@ -72,6 +73,41 @@ export default function StarEffects() {
           9 + Math.random() * 9
         );
       }
+    };
+
+    // 3. Cursor trail: one small star for every few pixels the cursor moves
+    let lastX = null;
+    let lastY = null;
+    const onMove = (e) => {
+      if (lastX === null) {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        return;
+      }
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      const dist = Math.hypot(dx, dy);
+      const step = 14;
+      if (dist < step) return;
+      const n = Math.min(4, Math.floor(dist / step));
+      for (let i = 1; i <= n; i++) {
+        const x = lastX + (dx * i) / n;
+        const y = lastY + (dy * i) / n;
+        spark(
+          x + (Math.random() - 0.5) * 6,
+          y + (Math.random() - 0.5) * 6,
+          (Math.random() - 0.5) * 30 - dx * 0.4,
+          (Math.random() - 0.5) * 30 - dy * 0.4,
+          0.6 + Math.random() * 0.5,
+          10 + Math.random() * 7
+        );
+      }
+      lastX = e.clientX;
+      lastY = e.clientY;
+    };
+    const onLeave = () => {
+      lastX = null;
+      lastY = null;
     };
 
     // 2. Shooting star
@@ -179,15 +215,21 @@ export default function StarEffects() {
 
     resize();
     window.addEventListener("resize", resize);
-    window.addEventListener("click", onClick);
+    if (pointerOn) {
+      window.addEventListener("click", onClick);
+      window.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseleave", onLeave);
+    }
     frame = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
       window.removeEventListener("click", onClick);
+      window.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseleave", onLeave);
     };
-  }, []);
+  }, [meteorsOn, pointerOn]);
 
-  return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />;
+  return <canvas ref={canvasRef} aria-hidden="true" className={className} />;
 }

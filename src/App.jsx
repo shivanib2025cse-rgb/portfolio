@@ -1,4 +1,5 @@
 import AnimatedBackground from "./components/AnimatedBackground";
+import StarEffects from "./components/StarEffects";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
@@ -26,6 +27,11 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
+      {/* Star trail behind the cursor and star burst on click, above the content */}
+      <StarEffects
+        meteorsOn={false}
+        className="pointer-events-none fixed inset-0 z-[60] h-full w-full"
+      />
     </div>
   );
 }

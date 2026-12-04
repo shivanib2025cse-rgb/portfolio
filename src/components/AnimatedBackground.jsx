@@ -120,8 +120,8 @@ export default function AnimatedBackground() {
       {/* ASCII butterflies in the same violet */}
       <AsciiButterflies />
 
-      {/* Star burst on click and shooting stars */}
-      <StarEffects />
+      {/* Shooting stars (the cursor trail and click burst sit on top of the page, in App) */}
+      <StarEffects pointerOn={false} />
     </div>
   );
 }
