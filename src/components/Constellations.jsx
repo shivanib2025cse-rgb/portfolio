@@ -131,6 +131,8 @@ export default function Constellations() {
           glow: 0,
           // each star gets its own twinkle speed and offset
           tw: c.stars.map(() => [1 + Math.random() * 2, Math.random() * 6]),
+          // when each star last shattered, and its flying fragments
+          broken: c.stars.map(() => ({ at: -10, shards: [] })),
         };
       });
     };
@@ -180,7 +182,36 @@ export default function Constellations() {
           const [speed, offset] = c.tw[k];
           const twinkle = reduceMotion ? 1 : 0.65 + 0.35 * Math.sin(t * speed + offset);
           const big = c.bright.includes(k);
-          const r = (big ? 2.2 : 1.5) + c.glow * 0.6;
+          let r = (big ? 2.2 : 1.5) + c.glow * 0.6;
+
+          // Shatter: the cursor touching a star breaks it into fragments,
+          // which fly out and fade; the star then grows back
+          const b = c.broken[k];
+          const since = t - b.at;
+          if (!reduceMotion && since > 2.6 && Math.hypot(mouse.x - x, mouse.y - y) < 16) {
+            b.at = t;
+            b.shards = Array.from({ length: 7 }, (_, i) => {
+              const a = (i / 7) * Math.PI * 2 + Math.random() * 0.6;
+              return { a, dist: 18 + Math.random() * 22, rot: Math.random() * 3, len: 3 + Math.random() * 4 };
+            });
+          }
+          if (since < 1.4) {
+            const e = since / 1.4;
+            const out = 1 - Math.pow(1 - e, 3); // fast out, then slow
+            ctx.lineWidth = 1.2;
+            for (const sh of b.shards) {
+              const sx = x + Math.cos(sh.a) * sh.dist * out;
+              const sy = y + Math.sin(sh.a) * sh.dist * out;
+              const ang = sh.a + sh.rot * e;
+              ctx.strokeStyle = `rgba(${VIOLET}, ${0.85 * (1 - e)})`;
+              ctx.beginPath();
+              ctx.moveTo(sx - Math.cos(ang) * sh.len / 2, sy - Math.sin(ang) * sh.len / 2);
+              ctx.lineTo(sx + Math.cos(ang) * sh.len / 2, sy + Math.sin(ang) * sh.len / 2);
+              ctx.stroke();
+            }
+            return; // the star itself is gone for now
+          }
+          if (since < 2.2) r *= (since - 1.4) / 0.8; // reforming
           // soft halo
           ctx.beginPath();
           ctx.arc(x, y, r * 3.2, 0, Math.PI * 2);

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import AsciiButterflies from "./AsciiButterflies";
 import Constellations from "./Constellations";
 import AsciiFlowers from "./AsciiFlowers";
+import StarEffects from "./StarEffects";
 
 export default function AnimatedBackground() {
   const canvasRef = useRef(null);
@@ -122,6 +123,9 @@ export default function AnimatedBackground() {
 
       {/* ASCII butterflies in the same violet */}
       <AsciiButterflies />
+
+      {/* Star burst on click and shooting stars */}
+      <StarEffects />
     </div>
   );
 }
