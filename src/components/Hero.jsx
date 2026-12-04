@@ -52,7 +52,7 @@ export default function Hero() {
             className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5 text-xs font-medium text-violet-300 shadow-glow-sm"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            <span>B.E. CSE (AI &amp; ML) · Rajalakshmi Engineering College</span>
+            <span>B.E. CSE · Rajalakshmi Engineering College</span>
           </motion.div>
 
           <motion.h1
