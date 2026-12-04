@@ -5,7 +5,7 @@ export const profile = {
   name: "Shivani B",
   fullName: "Shivani Balakathiresan",
   initials: "SB",
-  tagline: "CSE (AI & ML) student building intelligent, real-world software",
+  tagline: "CSE student building intelligent, real-world software",
   typingPhrases: [
     "AI/ML Enthusiast · Developer · Problem Solver",
     "Java · Python · React · MySQL",
