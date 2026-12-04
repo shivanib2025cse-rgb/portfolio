@@ -134,7 +134,7 @@ export default function Hero() {
           transition={{ duration: 0.7, delay: 0.2 }}
           className="hidden justify-center lg:col-span-4 lg:flex"
         >
-          <div className="relative flex h-80 w-80 items-center justify-center">
+          <div className="relative flex h-96 w-96 items-center justify-center">
             <div className="absolute inset-0 rounded-full bg-violet-600/15 blur-3xl" />
             <motion.div
               animate={{ rotate: 360 }}
@@ -149,7 +149,7 @@ export default function Hero() {
             <img
               src={photo}
               alt="Shivani B"
-              className="relative h-56 w-56 rounded-2xl object-cover ring-2 ring-violet-400/60 shadow-glow"
+              className="relative h-72 w-72 rounded-2xl object-cover ring-2 ring-violet-400/60 shadow-glow"
             />
           </div>
         </motion.div>
