@@ -124,9 +124,36 @@ export default function AsciiButterflies() {
       }
     };
 
-    const update = (b, dt, t) => {
+    const update = (b, dt, t, i) => {
       // Gentle wandering
       b.heading += Math.sin(t * 0.6 + b.wobble) * 0.9 * dt;
+
+      // Stay spread out: each butterfly has its own patch of sky, evenly
+      // spaced across the screen and slowly drifting, and keeps clear of
+      // the others, so they never all gather on one side
+      const n = flock.length;
+      const homeX = (((i + 0.5) / n + t * 0.01) % 1) * width;
+      const homeY = height * (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(t * 0.05 + i * 2.1)));
+      let steerX = ((homeX - b.x) / width) * 1.5;
+      let steerY = ((homeY - b.y) / height) * 1.5;
+      const keepAway = Math.min(width, height) * 0.3;
+      for (const o of flock) {
+        if (o === b) continue;
+        const ox = b.x - o.x;
+        const oy = b.y - o.y;
+        const d = Math.hypot(ox, oy);
+        if (d > 0 && d < keepAway) {
+          const w = 1 - d / keepAway;
+          steerX += (ox / d) * w;
+          steerY += (oy / d) * w;
+        }
+      }
+      const pull = Math.min(1, Math.hypot(steerX, steerY));
+      if (pull > 0.05) {
+        let turn = Math.atan2(steerY, steerX) - b.heading;
+        turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+        b.heading += turn * 0.9 * pull * dt;
+      }
 
       // Flee from the cursor
       const dx = b.x - mouse.x;
@@ -227,10 +254,10 @@ export default function AsciiButterflies() {
       last = now;
       const t = now / 1000;
       ctx.clearRect(0, 0, width, height);
-      for (const b of flock) {
-        update(b, dt, t);
+      flock.forEach((b, i) => {
+        update(b, dt, t, i);
         drawButterfly(b);
-      }
+      });
       frame = requestAnimationFrame(tick);
     };
 
