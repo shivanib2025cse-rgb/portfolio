@@ -19,7 +19,7 @@ export default function SectionTitle({ eyebrow, title, subtitle }) {
         {title}
       </h2>
       {subtitle && (
-        <p className="mt-3 text-base leading-relaxed text-slate-400">
+        <p className="mt-3 text-base leading-relaxed text-slate-300">
           {subtitle}
         </p>
       )}

@@ -39,9 +39,10 @@
 
 /* Reusable glass card & glow hover */
 .glass-card {
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
+  background: rgba(12, 10, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
@@ -67,4 +68,37 @@ summary {
 input,
 textarea {
   cursor: text;
+}
+
+/* Readability over the night sky */
+.content-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(7, 7, 11, 0) 0%,
+    rgba(7, 7, 11, 0.55) 16%,
+    rgba(7, 7, 11, 0.62) 50%,
+    rgba(7, 7, 11, 0.55) 84%,
+    rgba(7, 7, 11, 0) 100%
+  );
+}
+
+@media (max-width: 767px) {
+  .content-scrim {
+    background: rgba(7, 7, 11, 0.6);
+  }
+}
+
+main h1,
+main h2,
+main h3,
+main p,
+main li,
+main span {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 12px rgba(7, 7, 11, 0.6);
+}
+
+/* Gradient-filled text (like the name under the heading) must not get a shadow:
+   the shadow would show through the transparent letters */
+main .bg-clip-text {
+  text-shadow: none;
 }

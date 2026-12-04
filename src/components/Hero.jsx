@@ -150,7 +150,7 @@ export default function Hero() {
               <span className="font-display text-2xl font-bold text-violet-300">
                 {"</>"}
               </span>
-              <span className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-slate-400">
+              <span className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-slate-300">
                 AI × Code
               </span>
             </div>

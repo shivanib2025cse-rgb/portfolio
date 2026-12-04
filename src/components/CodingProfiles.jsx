@@ -42,13 +42,13 @@ export default function CodingProfiles() {
                   <p className="mt-0.5 font-mono text-sm text-violet-300">
                     @{item.handle}
                   </p>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-400">
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
                     {item.tagline}
                   </p>
                 </div>
               </div>
 
-              <ArrowUpRight className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-violet-300" />
+              <ArrowUpRight className="h-5 w-5 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-violet-300" />
             </motion.a>
           );
         })}

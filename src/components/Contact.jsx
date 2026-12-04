@@ -51,7 +51,7 @@ export default function Contact() {
             <h3 className="font-display text-xl font-semibold text-white">
               Direct Channels
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-400">
+            <p className="mt-2 text-sm leading-relaxed text-slate-300">
               Reach out via email or connect on LinkedIn and GitHub.
             </p>
 

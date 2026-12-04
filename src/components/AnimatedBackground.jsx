@@ -126,6 +126,10 @@ export default function AnimatedBackground() {
 
       {/* Shooting stars (the cursor trail and click burst sit on top of the page, in App) */}
       <StarEffects pointerOn={false} />
+
+      {/* Readability: darken the sky behind the content column so text stands out,
+          while the sides stay bright and colourful */}
+      <div className="content-scrim absolute inset-0" />
     </div>
   );
 }

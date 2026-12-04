@@ -35,7 +35,7 @@ export default function Achievements() {
                     {item.category}
                   </span>
                   {item.year && (
-                    <span className="text-xs font-semibold tracking-wide text-slate-400">
+                    <span className="text-xs font-semibold tracking-wide text-slate-300">
                       {item.year}
                     </span>
                   )}
@@ -49,7 +49,7 @@ export default function Achievements() {
                     {item.organization}
                   </p>
                 )}
-                <p className="mt-3 text-sm leading-relaxed text-slate-400">
+                <p className="mt-3 text-sm leading-relaxed text-slate-300">
                   {item.description}
                 </p>
               </div>

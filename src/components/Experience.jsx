@@ -28,7 +28,7 @@ export default function Experience() {
                 <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400 ring-1 ring-violet-500/30">
                   <Icon className="h-5 w-5" />
                 </div>
-                <span className="text-xs font-semibold tracking-wide text-slate-400">
+                <span className="text-xs font-semibold tracking-wide text-slate-300">
                   {item.period}
                 </span>
               </div>
@@ -42,7 +42,7 @@ export default function Experience() {
               <p className="mt-1 text-sm font-medium text-slate-200">
                 {item.organization}
               </p>
-              <p className="mt-4 border-t border-white/10 pt-4 text-sm leading-relaxed text-slate-400">
+              <p className="mt-4 border-t border-white/10 pt-4 text-sm leading-relaxed text-slate-300">
                 {item.description}
               </p>
             </motion.div>

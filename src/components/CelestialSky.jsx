@@ -22,6 +22,11 @@ const MAGENTA = [192, 38, 211];
 const INDIGO = [79, 70, 229];
 const SKY = [96, 165, 250];
 const WARM = [255, 236, 214];
+const TEAL = [45, 212, 191];
+const CYAN = [34, 211, 238];
+const ROSE = [244, 114, 182];
+const AMBER = [251, 191, 36];
+const BLUE = [59, 130, 246];
 
 function makeCanvas(w, h) {
   const c = document.createElement("canvas");
@@ -40,7 +45,7 @@ function paintStarfield(w, h, dpr) {
     const x = Math.random() * w;
     const y = Math.random() * h;
     const r = Math.pow(Math.random(), 3) * 1.2 + 0.25;
-    const tint = [WARM, LILAC, SKY, [255, 255, 255]][Math.floor(Math.random() * 4)];
+    const tint = [WARM, LILAC, SKY, CYAN, ROSE, AMBER, [255, 255, 255], [255, 255, 255]][Math.floor(Math.random() * 8)];
     g.fillStyle = rgba(tint, rand(0.25, 0.8));
     g.beginPath();
     g.arc(x, y, r, 0, Math.PI * 2);
@@ -93,9 +98,11 @@ function paintNebulae(w, h) {
   const g = c.getContext("2d");
   g.scale(scale, scale);
   const clouds = [
-    { x: 0.78, y: 0.32, r: 0.32, colors: [VIOLET, MAGENTA] },
-    { x: 0.18, y: 0.72, r: 0.28, colors: [INDIGO, VIOLET] },
-    { x: 0.5, y: 0.08, r: 0.2, colors: [MAGENTA, INDIGO] },
+    { x: 0.8, y: 0.3, r: 0.3, colors: [VIOLET, ROSE] },
+    { x: 0.15, y: 0.72, r: 0.27, colors: [TEAL, BLUE] },
+    { x: 0.5, y: 0.06, r: 0.2, colors: [MAGENTA, INDIGO] },
+    { x: 0.62, y: 0.9, r: 0.2, colors: [CYAN, VIOLET] },
+    { x: 0.06, y: 0.18, r: 0.15, colors: [AMBER, ROSE] },
   ];
   const unit = Math.max(w, h);
   g.globalCompositeOperation = "lighter";
@@ -180,7 +187,7 @@ function paintGalaxy(size) {
     const spread = rand(-1, 1) * 0.07 * R;
     const x = Math.cos(ang) * rr * R * 0.92 + spread;
     const y = Math.sin(ang) * rr * R * 0.92 + spread;
-    const col = rr < 0.3 ? mix(WARM, LILAC, rr / 0.3) : mix(LILAC, SKY, (rr - 0.3) / 0.7);
+    const col = rr < 0.3 ? mix(WARM, ROSE, rr / 0.3) : mix(LILAC, CYAN, (rr - 0.3) / 0.7);
     g.fillStyle = rgba(col, rand(0.25, 0.7));
     g.beginPath();
     g.arc(x, y, rand(0.4, 1.3), 0, Math.PI * 2);
@@ -368,7 +375,7 @@ export default function CelestialSky() {
         planet: paintRingedPlanet(planetR),
         planetR,
         moon: paintSphere(planetR * 0.17, "#e9e4ff", "#6b5fa0", 7),
-        far: paintSphere(unit * 0.018, "#f5d0fe", "#7e22ce", 0),
+        far: paintSphere(unit * 0.02, "#99f6e4", "#0f766e", 0),
         twinkles: Array.from({ length: small ? 30 : 60 }, () => ({
           x: Math.random() * width,
           y: Math.random() * height,
@@ -482,8 +489,8 @@ export default function CelestialSky() {
           ctx.fill();
           const ion = ctx.createLinearGradient(comet.x, comet.y,
             comet.x + Math.cos(back) * tail * 1.3, comet.y + Math.sin(back) * tail * 1.3);
-          ion.addColorStop(0, rgba(SKY, 0.5));
-          ion.addColorStop(1, rgba(SKY, 0));
+          ion.addColorStop(0, rgba(CYAN, 0.6));
+          ion.addColorStop(1, rgba(CYAN, 0));
           ctx.strokeStyle = ion;
           ctx.lineWidth = 1.2;
           ctx.beginPath();
