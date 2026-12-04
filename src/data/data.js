@@ -91,6 +91,21 @@ export const projects = [
     tech: ["Java", "MySQL", "JDBC", "REST API", "HTML/CSS/JS", "OOP"],
     githubUrl: "https://github.com/shivanib2025cse-rgb/BankAccountManagementSystem",
   },
+  {
+    id: "keyboard-therapist",
+    title: "Keyboard Therapist",
+    description:
+      "A playful web app where every key on the keyboard is a patient. Press a key, physically or with the mouse, and it shares what it has been going through. Includes random patient sessions, live clinic statistics, recent patients and a tongue-in-cheek \u201cHow useless is this?\u201d meter.",
+    tech: ["Web App", "Vercel"],
+    demoUrl: "https://keyboard-therapist.vercel.app",
+  },
+  {
+    id: "medikiosk",
+    title: "MediKiosk — Smart India Hackathon",
+    description:
+      "Built for Smart India Hackathon 2026 on problem statement SIH26047, \u201cPatient Case-Taking Software\u201d, set by the Ministry of Ayush. MediKiosk helps take a patient\u2019s case history in a structured way for doctors.",
+    tech: ["Smart India Hackathon", "HealthTech"],
+  },
 ];
 
 export const experience = [
@@ -200,7 +215,7 @@ export const achievements = [
     category: "Hackathon",
     title: "Smart India Hackathon",
     organization: "Government of India",
-    description: "Participated in SIH, building hospital management software.",
+    description: "Participated in SIH 2026, building MediKiosk for problem statement SIH26047 (Patient Case-Taking Software, Ministry of Ayush).",
   },
 ];
 
