@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { addSkyTarget, glowLevel } from "./skyClicks";
 
 /*
   Real constellations in the background.
@@ -163,11 +164,19 @@ export default function Constellations() {
         const near =
           Math.hypot(mouse.x - c.cx, mouse.y - cy) < c.size * 0.7;
         c.glow += ((near ? 1 : 0) - c.glow) * 0.08;
+        // Fully lit up for a moment after it is clicked
+        const f = glowLevel(c.clickedAt, now);
+        c.pts = pts;
+        c.cyNow = cy;
 
         // Lines draw in over the first two seconds
         const reveal = reduceMotion ? 1 : Math.min(1, t / 2);
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = `rgba(${LINE}, ${0.22 + 0.4 * c.glow})`;
+        ctx.lineWidth = 1 + 1.2 * f;
+        ctx.strokeStyle = `rgba(${LINE}, ${Math.min(1, 0.22 + 0.4 * c.glow + 0.5 * f)})`;
+        if (f > 0) {
+          ctx.shadowColor = `rgba(${VIOLET}, ${0.9 * f})`;
+          ctx.shadowBlur = 12 * f;
+        }
         ctx.beginPath();
         for (const [a, b] of c.lines) {
           const [x1, y1] = pts[a];
@@ -176,13 +185,14 @@ export default function Constellations() {
           ctx.lineTo(x1 + (x2 - x1) * reveal, y1 + (y2 - y1) * reveal);
         }
         ctx.stroke();
+        ctx.shadowBlur = 0;
 
         // Stars
         pts.forEach(([x, y], k) => {
           const [speed, offset] = c.tw[k];
           const twinkle = reduceMotion ? 1 : 0.65 + 0.35 * Math.sin(t * speed + offset);
           const big = c.bright.includes(k);
-          let r = (big ? 2.2 : 1.5) + c.glow * 0.6;
+          let r = (big ? 2.2 : 1.5) + c.glow * 0.6 + f * 1.6;
 
           // Shatter: the cursor touching a star breaks it into fragments,
           // which fly out and fade; the star then grows back
@@ -214,13 +224,15 @@ export default function Constellations() {
           if (since < 2.2) r *= (since - 1.4) / 0.8; // reforming
           // soft halo
           ctx.beginPath();
-          ctx.arc(x, y, r * 3.2, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${VIOLET}, ${(0.06 + 0.1 * c.glow) * twinkle})`;
+          ctx.arc(x, y, r * (3.2 + 2 * f), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${VIOLET}, ${(0.06 + 0.1 * c.glow + 0.3 * f) * twinkle})`;
           ctx.fill();
           // core
           ctx.beginPath();
           ctx.arc(x, y, r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${VIOLET}, ${(0.55 + 0.4 * c.glow) * twinkle})`;
+          ctx.fillStyle = f > 0.3
+            ? `rgba(245, 243, 255, ${Math.min(1, 0.6 + 0.4 * f)})`
+            : `rgba(${VIOLET}, ${(0.55 + 0.4 * c.glow) * twinkle})`;
           ctx.fill();
         });
 
@@ -228,7 +240,7 @@ export default function Constellations() {
         const lowest = Math.max(...pts.map((p) => p[1]));
         ctx.font = '500 10px "Space Grotesk", system-ui, sans-serif';
         ctx.textAlign = "center";
-        ctx.fillStyle = `rgba(${LABEL}, ${0.18 + 0.6 * c.glow})`;
+        ctx.fillStyle = `rgba(${LABEL}, ${Math.min(1, 0.18 + 0.6 * c.glow + 0.8 * f)})`;
         ctx.fillText(c.name.toUpperCase().split("").join(" "), c.cx, lowest + 18);
       }
 
@@ -245,6 +257,30 @@ export default function Constellations() {
     };
 
     const redraw = () => draw(performance.now());
+
+    // Click a constellation (on or near its stars) to light it up fully
+    const removeTarget = addSkyTarget({
+      priority: 3,
+      hit: (x, y) => {
+        let best = null;
+        for (const c of placed) {
+          if (!c.pts) continue;
+          let d = Math.min(...c.pts.map(([px, py]) => Math.hypot(x - px, y - py)));
+          const inside = Math.hypot(x - c.cx, y - c.cyNow) < c.size * 0.45;
+          if (d > 28 && !inside) continue;
+          if (inside) d = Math.min(d, 28);
+          if (!best || d < best.d) best = { c, d };
+        }
+        if (!best) return null;
+        lastHit = best.c;
+        return best.d;
+      },
+      glow: (n) => {
+        if (lastHit) lastHit.clickedAt = n;
+        if (reduceMotion) redraw();
+      },
+    });
+    let lastHit = null;
 
     resize();
     window.addEventListener("resize", resize);
@@ -265,6 +301,7 @@ export default function Constellations() {
       window.removeEventListener("mouseleave", onLeave);
       window.removeEventListener("scroll", redraw);
       window.removeEventListener("resize", redraw);
+      removeTarget();
     };
   }, []);
 

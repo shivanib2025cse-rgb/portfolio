@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { addSkyTarget, glowLevel } from "./skyClicks";
 
 /*
   Aurora borealis: three curtains of light along the top of the sky.
@@ -20,9 +21,9 @@ const COLORS = {
 // Each curtain: where it sits (fraction of the screen height), how tall it
 // is, how strongly it waves, its two colours and its overall strength
 const CURTAINS = [
-  { y: 0.3, h: 0.24, wave: 0.05, speed: 0.12, colors: ["green", "teal"], alpha: 0.55, seed: 1 },
-  { y: 0.22, h: 0.2, wave: 0.04, speed: 0.09, colors: ["teal", "violet"], alpha: 0.45, seed: 2.7 },
-  { y: 0.38, h: 0.16, wave: 0.035, speed: 0.15, colors: ["violet", "pink"], alpha: 0.35, seed: 4.3 },
+  { y: 0.3, h: 0.24, wave: 0.05, speed: 0.12, colors: ["green", "teal"], alpha: 0.7, seed: 1 },
+  { y: 0.22, h: 0.2, wave: 0.04, speed: 0.09, colors: ["teal", "violet"], alpha: 0.58, seed: 2.7 },
+  { y: 0.38, h: 0.16, wave: 0.035, speed: 0.15, colors: ["violet", "pink"], alpha: 0.46, seed: 4.3 },
 ];
 
 // A vertical strip of light: bright at the bottom edge, fading upwards,
@@ -64,6 +65,7 @@ export default function AuroraBorealis() {
     let height = 0;
     let frame;
     let lastDraw = 0;
+    let clickedAt = null; // when the aurora was last clicked
     const start = performance.now();
 
     // The visible canvas is only a quarter of the screen size; the browser
@@ -85,6 +87,7 @@ export default function AuroraBorealis() {
       }
       lastDraw = now;
       const t = reduceMotion ? 20 : (now - start) / 1000;
+      const boost = 1 + 1.6 * glowLevel(clickedAt, now); // blazes when clicked
       const ow = off.width;
       const oh = off.height;
       octx.clearRect(0, 0, ow, oh);
@@ -110,7 +113,7 @@ export default function AuroraBorealis() {
             0.15 * Math.sin(X * 31 + t * 1.3 + s * 5);
           // fade the curtain out towards its ends
           const ends = Math.min(1, X / 0.12, (1 - X) / 0.12);
-          glow *= Math.max(0, ends) * c.alpha;
+          glow *= Math.max(0, ends) * c.alpha * boost;
           if (glow <= 0.01) continue;
           // colour drifts between the curtain's two colours
           const m = 0.5 + 0.5 * Math.sin(X * 2.4 + t * 0.07 + s);
@@ -137,6 +140,16 @@ export default function AuroraBorealis() {
       if (reduceMotion) draw(performance.now());
     };
 
+    // Clicking the band of sky where the aurora hangs makes it blaze
+    const removeTarget = addSkyTarget({
+      priority: 4,
+      hit: (x, y) => (y > height * 0.06 && y < height * 0.45 ? 1 : null),
+      glow: (n) => {
+        clickedAt = n;
+        if (reduceMotion) draw(n);
+      },
+    });
+
     resize();
     window.addEventListener("resize", onResize);
     if (reduceMotion) draw(performance.now());
@@ -145,6 +158,7 @@ export default function AuroraBorealis() {
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", onResize);
+      removeTarget();
     };
   }, []);
 

@@ -75,16 +75,16 @@ textarea {
   background: linear-gradient(
     90deg,
     rgba(7, 7, 11, 0) 0%,
-    rgba(7, 7, 11, 0.45) 16%,
-    rgba(7, 7, 11, 0.52) 50%,
-    rgba(7, 7, 11, 0.45) 84%,
+    rgba(7, 7, 11, 0.32) 16%,
+    rgba(7, 7, 11, 0.4) 50%,
+    rgba(7, 7, 11, 0.32) 84%,
     rgba(7, 7, 11, 0) 100%
   );
 }
 
 @media (max-width: 767px) {
   .content-scrim {
-    background: rgba(7, 7, 11, 0.5);
+    background: rgba(7, 7, 11, 0.4);
   }
 }
 

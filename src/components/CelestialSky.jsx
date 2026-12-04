@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { addSkyTarget, glowLevel } from "./skyClicks";
 
 /*
   The deep-space backdrop, drawn behind everything else:
@@ -27,6 +28,14 @@ const CYAN = [34, 211, 238];
 const ROSE = [244, 114, 182];
 const AMBER = [251, 191, 36];
 const BLUE = [59, 130, 246];
+
+const NEBULAE = [
+  { x: 0.8, y: 0.3, r: 0.3, colors: [VIOLET, ROSE] },
+  { x: 0.15, y: 0.72, r: 0.27, colors: [TEAL, BLUE] },
+  { x: 0.5, y: 0.06, r: 0.2, colors: [MAGENTA, INDIGO] },
+  { x: 0.62, y: 0.9, r: 0.2, colors: [CYAN, VIOLET] },
+  { x: 0.06, y: 0.18, r: 0.15, colors: [AMBER, ROSE] },
+];
 
 function makeCanvas(w, h) {
   const c = document.createElement("canvas");
@@ -97,13 +106,7 @@ function paintNebulae(w, h) {
   const c = makeCanvas(w * scale, h * scale);
   const g = c.getContext("2d");
   g.scale(scale, scale);
-  const clouds = [
-    { x: 0.8, y: 0.3, r: 0.3, colors: [VIOLET, ROSE] },
-    { x: 0.15, y: 0.72, r: 0.27, colors: [TEAL, BLUE] },
-    { x: 0.5, y: 0.06, r: 0.2, colors: [MAGENTA, INDIGO] },
-    { x: 0.62, y: 0.9, r: 0.2, colors: [CYAN, VIOLET] },
-    { x: 0.06, y: 0.18, r: 0.15, colors: [AMBER, ROSE] },
-  ];
+  const clouds = NEBULAE;
   const unit = Math.max(w, h);
   g.globalCompositeOperation = "lighter";
   for (const cl of clouds) {
@@ -119,7 +122,7 @@ function paintNebulae(w, h) {
       const br = rand(0.15, 0.42) * R;
       const col = mix(cl.colors[0], cl.colors[1], Math.random());
       const grad = g.createRadialGradient(bx, by, 0, bx, by, br);
-      grad.addColorStop(0, rgba(col, 0.05));
+      grad.addColorStop(0, rgba(col, 0.07));
       grad.addColorStop(1, rgba(col, 0));
       g.fillStyle = grad;
       g.beginPath();
@@ -354,6 +357,12 @@ export default function CelestialSky() {
     let nextComet = performance.now() + 6000;
     const start = performance.now();
 
+    // When each object was last clicked, for its glow
+    const clicked = { galaxy: null, far: null, planet: null, moon: null, comet: null };
+    const nebulaClicked = NEBULAE.map(() => null);
+    // Where things are this frame, for the click tests
+    const pos = {};
+
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
@@ -370,6 +379,7 @@ export default function CelestialSky() {
       layers = {
         stars: paintStarfield(width, height, dpr),
         nebulae: paintNebulae(width, height),
+        mask: null,
         galaxy: paintGalaxy(Math.round(unit * 0.5)),
         galaxySize: unit * (small ? 0.42 : 0.36),
         planet: paintRingedPlanet(planetR),
@@ -383,8 +393,9 @@ export default function CelestialSky() {
           o: Math.random() * 6,
         })),
       };
+      // scratch canvas for the soft nebula glow, same size as the nebula layer
+      layers.mask = makeCanvas(layers.nebulae.width, layers.nebulae.height);
     };
-
     const launchComet = () => {
       const fromLeft = Math.random() < 0.5;
       const y0 = rand(0.08, 0.4) * height;
@@ -398,6 +409,21 @@ export default function CelestialSky() {
       };
     };
 
+    const halo = (x, y, r, color, g) => {
+      if (g <= 0) return;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+      grad.addColorStop(0, rgba(color, 0.55 * g));
+      grad.addColorStop(0.4, rgba(color, 0.22 * g));
+      grad.addColorStop(1, rgba(color, 0));
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
     const draw = (now) => {
       const t = (now - start) / 1000;
       const dt = 1 / 60;
@@ -406,13 +432,49 @@ export default function CelestialSky() {
 
       // Deep-space starfield, drifting a little slower than the page on scroll
       const off = (window.scrollY * 0.02) % height;
-      ctx.globalAlpha = 0.9;
+      ctx.globalAlpha = 1;
       ctx.drawImage(layers.stars, 0, -off, width, height);
       ctx.drawImage(layers.stars, 0, height - off, width, height);
       ctx.globalAlpha = 1;
 
       // Nebulae and dust clouds
       ctx.drawImage(layers.nebulae, 0, 0, width, height);
+      // a clicked nebula lights up: its part of the layer is added again,
+      // brighter, through a soft round mask so the glow has no hard edge
+      NEBULAE.forEach((n, k) => {
+        const g = glowLevel(nebulaClicked[k], now);
+        if (g <= 0) return;
+        const mw = layers.nebulae.width;
+        const mh = layers.nebulae.height;
+        const sx = mw / width;
+        const R = n.r * Math.max(width, height);
+        const ncx = n.x * width;
+        const ncy = n.y * height;
+        const m = layers.mask;
+        const mctx = m.getContext("2d");
+        mctx.globalCompositeOperation = "source-over";
+        mctx.clearRect(0, 0, mw, mh);
+        mctx.drawImage(layers.nebulae, 0, 0);
+        mctx.globalCompositeOperation = "destination-in";
+        const fade = mctx.createRadialGradient(ncx * sx, ncy * sx, 0, ncx * sx, ncy * sx, R * 1.05 * sx);
+        fade.addColorStop(0, "rgba(0,0,0,1)");
+        fade.addColorStop(0.6, "rgba(0,0,0,0.7)");
+        fade.addColorStop(1, "rgba(0,0,0,0)");
+        mctx.fillStyle = fade;
+        mctx.fillRect(0, 0, mw, mh);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = g;
+        ctx.drawImage(m, 0, 0, width, height);
+        ctx.drawImage(m, 0, 0, width, height);
+        ctx.drawImage(m, 0, 0, width, height);
+        const glowFill = ctx.createRadialGradient(ncx, ncy, 0, ncx, ncy, R);
+        glowFill.addColorStop(0, rgba(n.colors[0], 0.22));
+        glowFill.addColorStop(1, rgba(n.colors[1], 0));
+        ctx.fillStyle = glowFill;
+        ctx.fillRect(ncx - R, ncy - R, 2 * R, 2 * R);
+        ctx.restore();
+      });
 
       // Twinkling stars
       for (const s of layers.twinkles) {
@@ -425,18 +487,41 @@ export default function CelestialSky() {
 
       // Spiral galaxy: tilted, squashed and slowly turning
       const gs = layers.galaxySize;
+      const gx = width * 0.62;
+      const gy = height * 0.2;
+      pos.galaxy = { x: gx, y: gy, r: gs / 2 };
+      const gG = glowLevel(clicked.galaxy, now);
+      halo(gx, gy, gs * 0.75, LILAC, gG);
       ctx.save();
-      ctx.globalAlpha = 0.75;
-      ctx.translate(width * 0.62, height * 0.2);
+      ctx.globalAlpha = 0.85;
+      ctx.translate(gx, gy);
       ctx.rotate(-0.45);
       ctx.scale(1, 0.42);
       ctx.rotate(reduceMotion ? 0 : -t * 0.015);
       ctx.drawImage(layers.galaxy, -gs / 2, -gs / 2, gs, gs);
+      if (gG > 0) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = gG;
+        ctx.drawImage(layers.galaxy, -gs / 2, -gs / 2, gs, gs);
+        ctx.drawImage(layers.galaxy, -gs / 2, -gs / 2, gs, gs);
+      }
       ctx.restore();
 
       // Distant small planet
       const fr = layers.far.width / 2;
-      ctx.drawImage(layers.far, width * 0.07 - fr, height * 0.3 - fr);
+      const fx = width * 0.07;
+      const fy = height * 0.3;
+      pos.far = { x: fx, y: fy, r: fr };
+      const gF = glowLevel(clicked.far, now);
+      halo(fx, fy, fr * 6, TEAL, gF);
+      ctx.drawImage(layers.far, fx - fr, fy - fr);
+      if (gF > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = gF * 0.8;
+        ctx.drawImage(layers.far, fx - fr, fy - fr);
+        ctx.restore();
+      }
 
       // Ringed planet with its orbiting moon
       const P = layers.planet;
@@ -447,13 +532,33 @@ export default function CelestialSky() {
       const mx = px + Math.cos(orbitA) * orbitR;
       const my = py + Math.sin(orbitA) * orbitR * 0.32 - layers.planetR * 0.15;
       const moonR = layers.moon.width / 2;
-      const drawMoon = () => ctx.drawImage(layers.moon, mx - moonR, my - moonR);
+      pos.planet = { x: px, y: py, r: layers.planetR };
+      pos.moon = { x: mx, y: my, r: moonR };
+      const gP = glowLevel(clicked.planet, now);
+      const gM = glowLevel(clicked.moon, now);
+      const drawMoon = () => {
+        halo(mx, my, moonR * 5, LILAC, gM);
+        ctx.drawImage(layers.moon, mx - moonR, my - moonR);
+        if (gM > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = gM;
+          ctx.drawImage(layers.moon, mx - moonR, my - moonR);
+          ctx.restore();
+        }
+      };
       if (Math.sin(orbitA) < 0) drawMoon(); // behind the planet
+      halo(px, py, layers.planetR * 2.6, VIOLET, gP);
       ctx.save();
-      ctx.globalAlpha = 0.85;
+      ctx.globalAlpha = 0.9;
       ctx.translate(px, py);
       ctx.rotate(-0.28);
       ctx.drawImage(P.img, -P.cx, -P.cy);
+      if (gP > 0) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = gP * 0.9;
+        ctx.drawImage(P.img, -P.cx, -P.cy);
+      }
       ctx.restore();
       if (Math.sin(orbitA) >= 0) drawMoon(); // in front of it
 
@@ -466,11 +571,14 @@ export default function CelestialSky() {
           comet.y += comet.vy * dt;
           const dir = Math.atan2(comet.vy, comet.vx);
           const back = dir + Math.PI;
-          const tail = 240;
+          pos.comet = { x: comet.x, y: comet.y, r: 20 };
+          const gC = glowLevel(clicked.comet, now);
+          halo(comet.x, comet.y, 70, CYAN, gC);
+          const tail = 240 * (1 + 0.5 * gC);
           const tx = comet.x + Math.cos(back + 0.06) * tail;
           const ty = comet.y + Math.sin(back + 0.06) * tail;
           const grad = ctx.createLinearGradient(comet.x, comet.y, tx, ty);
-          grad.addColorStop(0, rgba(LILAC, 0.55));
+          grad.addColorStop(0, rgba(LILAC, Math.min(1, 0.55 + 0.45 * gC)));
           grad.addColorStop(1, rgba(VIOLET, 0));
           ctx.fillStyle = grad;
           const nx = Math.cos(dir + Math.PI / 2);
@@ -507,6 +615,7 @@ export default function CelestialSky() {
           ctx.fill();
           if (comet.x < -400 || comet.x > width + 400) {
             comet = null;
+            pos.comet = null;
             nextComet = now + rand(14000, 24000);
           }
         }
@@ -521,6 +630,57 @@ export default function CelestialSky() {
       if (reduceMotion) redraw();
     };
 
+    // Click targets: small things first, so a click on the moon is the
+    // moon and not the planet behind it
+    const near = (key, slack) => (x, y) => {
+      const p = pos[key];
+      if (!p) return null;
+      const d = Math.hypot(x - p.x, y - p.y);
+      return d < p.r * slack + 10 ? d : null;
+    };
+    const glowNow = (key) => (n) => {
+      clicked[key] = n;
+      if (reduceMotion) redraw();
+    };
+    const removers = [
+      addSkyTarget({ priority: 1, hit: near("moon", 1.6), glow: glowNow("moon") }),
+      addSkyTarget({ priority: 1, hit: near("far", 2.2), glow: glowNow("far") }),
+      addSkyTarget({ priority: 1, hit: near("comet", 2.5), glow: glowNow("comet") }),
+      addSkyTarget({
+        priority: 2,
+        // the planet's body or anywhere on its rings
+        hit: (x, y) => {
+          const p = pos.planet;
+          if (!p) return null;
+          const dx = x - p.x;
+          const dy = y - p.y;
+          const c = Math.cos(0.28);
+          const s2 = Math.sin(0.28);
+          const rx = dx * c - dy * s2;
+          const ry = dx * s2 + dy * c;
+          const onBody = Math.hypot(dx, dy) < p.r;
+          const onRings = (rx / (p.r * 2.3)) ** 2 + (ry / (p.r * 2.3 * 0.26)) ** 2 < 1;
+          return onBody || onRings ? Math.hypot(dx, dy) : null;
+        },
+        glow: glowNow("planet"),
+      }),
+      addSkyTarget({ priority: 2, hit: near("galaxy", 0.9), glow: glowNow("galaxy") }),
+      ...NEBULAE.map((n, k) =>
+        addSkyTarget({
+          priority: 5, // only when nothing else was clicked
+          hit: (x, y) => {
+            const R = n.r * Math.max(width, height);
+            const d = Math.hypot(x - n.x * width, y - n.y * height);
+            return d < R * 0.8 ? d / R : null;
+          },
+          glow: (t0) => {
+            nebulaClicked[k] = t0;
+            if (reduceMotion) redraw();
+          },
+        })
+      ),
+    ];
+
     resize();
     window.addEventListener("resize", onResize);
     if (reduceMotion) {
@@ -534,6 +694,7 @@ export default function CelestialSky() {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", redraw);
+      removers.forEach((remove) => remove());
     };
   }, []);
 
