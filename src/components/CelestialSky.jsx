@@ -204,24 +204,41 @@ function paintRingedPlanet(R) {
   const g = c.getContext("2d");
   const cx = W / 2;
   const cy = H / 2;
-  const rings = [
-    { r: 1.35, w: 0.06, a: 0.35 },
-    { r: 1.5, w: 0.12, a: 0.5 },
-    { r: 1.68, w: 0.1, a: 0.42 },
-    { r: 1.86, w: 0.05, a: 0.18 }, // the gap
-    { r: 1.98, w: 0.1, a: 0.35 },
-    { r: 2.15, w: 0.05, a: 0.2 },
-  ];
-  const drawRings = (from, to) => {
-    for (const ring of rings) {
-      g.strokeStyle = rgba(mix(LILAC, WARM, 0.3), ring.a);
-      g.lineWidth = ring.w * R;
-      g.beginPath();
-      g.ellipse(cx, cy, ring.r * R, ring.r * R * 0.26, 0, from, to);
-      g.stroke();
-    }
+  // Saturn-style ring system: one smooth, concentric band from 1.25R to
+  // 2.25R, made of many thin rings whose brightness follows a fixed
+  // profile, with one clear gap (like the Cassini division) and a fine one
+  // near the outer edge
+  const TILT = 0.24; // how open the rings look (height / width)
+  const INNER = 1.25;
+  const OUTER = 2.25;
+  const brightness = (r) => {
+    if (r < 1.52) return 0.12 + 0.12 * ((r - INNER) / 0.27); // faint inner ring
+    if (r < 1.95) return 0.5 + 0.12 * Math.sin(((r - 1.52) / 0.43) * Math.PI); // bright main ring
+    if (r < 2.03) return 0.03; // the main gap
+    if (r > 2.17 && r < 2.19) return 0.05; // fine outer gap
+    return 0.34 - 0.12 * ((r - 2.03) / 0.22); // outer ring, fading out
   };
-  drawRings(Math.PI, Math.PI * 2); // far side, behind the planet
+  const bands = 60;
+  const ringColour = mix(LILAC, WARM, 0.25);
+  const drawRings = (front) => {
+    g.save();
+    // keep only the near half (in front of the planet) or the far half
+    g.beginPath();
+    if (front) g.rect(0, cy, W, H - cy);
+    else g.rect(0, 0, W, cy);
+    g.clip();
+    for (let k = 0; k < bands; k++) {
+      const r0 = INNER + ((OUTER - INNER) * k) / bands;
+      const r1 = INNER + ((OUTER - INNER) * (k + 1)) / bands;
+      g.fillStyle = rgba(ringColour, brightness((r0 + r1) / 2) * (front ? 1 : 0.8));
+      g.beginPath();
+      g.ellipse(cx, cy, r1 * R, r1 * R * TILT, 0, 0, Math.PI * 2);
+      g.ellipse(cx, cy, r0 * R, r0 * R * TILT, 0, 0, Math.PI * 2);
+      g.fill("evenodd");
+    }
+    g.restore();
+  };
+  drawRings(false); // far side, behind the planet
 
   // Body
   g.save();
@@ -263,7 +280,7 @@ function paintRingedPlanet(R) {
   // ring shadow across the body
   g.fillStyle = "rgba(7,7,11,0.35)";
   g.beginPath();
-  g.ellipse(cx, cy + R * 0.12, R * 1.6, R * 0.05, 0, 0, Math.PI * 2);
+  g.ellipse(cx, cy + R * 0.1, R * 1.7, R * 0.045, 0, 0, Math.PI * 2);
   g.fill();
   g.restore();
 
@@ -274,7 +291,7 @@ function paintRingedPlanet(R) {
   g.arc(cx, cy, R * 0.99, Math.PI * 0.9, Math.PI * 1.75);
   g.stroke();
 
-  drawRings(0, Math.PI); // near side, in front of the planet
+  drawRings(true); // near side, in front of the planet
   return { img: c, cx, cy };
 }
 
