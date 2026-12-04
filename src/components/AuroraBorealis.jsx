@@ -87,7 +87,9 @@ export default function AuroraBorealis() {
       }
       lastDraw = now;
       const t = reduceMotion ? 20 : (now - start) / 1000;
-      const boost = 1 + 1.6 * glowLevel(clickedAt, now); // blazes when clicked
+      // brightens gently when clicked: an eased swell, no sudden flash
+      const g = glowLevel(clickedAt, now);
+      const boost = 1 + 0.8 * g * g * (3 - 2 * g);
       const ow = off.width;
       const oh = off.height;
       octx.clearRect(0, 0, ow, oh);

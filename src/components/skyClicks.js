@@ -35,13 +35,13 @@ export function addSkyTarget(target) {
 }
 
 // How strongly something glows, given when it was clicked:
-// a quick rise, about 1.4 s at full glow, then a gentle fade
+// a smooth rise, about 1.4 s at full glow, then a gentle fade
 export function glowLevel(clickedAt, now) {
   if (clickedAt == null) return 0;
   const e = (now - clickedAt) / 1000;
   if (e < 0) return 0;
-  if (e < 0.25) return e / 0.25;
-  if (e < 1.65) return 1;
-  if (e < 3.2) return 1 - (e - 1.65) / 1.55;
+  if (e < 0.4) return e / 0.4;
+  if (e < 1.8) return 1;
+  if (e < 3.4) return 1 - (e - 1.8) / 1.6;
   return 0;
 }

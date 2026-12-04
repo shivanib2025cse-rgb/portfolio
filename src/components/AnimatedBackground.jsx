@@ -97,9 +97,6 @@ export default function AnimatedBackground() {
       {/* Deep space: starfield, nebulae, galaxy, planets, moon and comets */}
       <CelestialSky />
 
-      {/* Aurora borealis: waving curtains of green, teal, violet and pink light */}
-      <AuroraBorealis />
-
       {/* Subtle coordinate grid */}
       <div
         className="absolute inset-0 opacity-[0.18]"
@@ -126,6 +123,10 @@ export default function AnimatedBackground() {
 
       {/* Shooting stars (the cursor trail and click burst sit on top of the page, in App) */}
       <StarEffects pointerOn={false} />
+
+      {/* Aurora borealis, in front of the stars, comets, shooting stars and
+          click glows, so those flashes pass behind it instead of cutting through */}
+      <AuroraBorealis />
 
       {/* Readability: darken the sky behind the content column so text stands out,
           while the sides stay bright and colourful */}
