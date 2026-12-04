@@ -3,6 +3,7 @@ import Constellations from "./Constellations";
 import StarEffects from "./StarEffects";
 import CelestialSky from "./CelestialSky";
 import AuroraBorealis from "./AuroraBorealis";
+import Butterflies from "./Butterflies";
 
 export default function AnimatedBackground() {
   const canvasRef = useRef(null);
@@ -127,6 +128,9 @@ export default function AnimatedBackground() {
       {/* Aurora borealis, in front of the stars, comets, shooting stars and
           click glows, so those flashes pass behind it instead of cutting through */}
       <AuroraBorealis />
+
+      {/* Purple point-cloud butterflies drifting across the sky */}
+      <Butterflies />
 
       {/* Readability: darken the sky behind the content column so text stands out,
           while the sides stay bright and colourful */}
