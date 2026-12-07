@@ -3,6 +3,7 @@ import Constellations from "./Constellations";
 import StarEffects from "./StarEffects";
 import CelestialSky from "./CelestialSky";
 import AuroraBorealis from "./AuroraBorealis";
+import Butterflies from "./Butterflies";
 
 export default function AnimatedBackground() {
   const canvasRef = useRef(null);
@@ -123,6 +124,9 @@ export default function AnimatedBackground() {
 
       {/* Shooting stars (the cursor trail and click burst sit on top of the page, in App) */}
       <StarEffects pointerOn={false} />
+
+      {/* Purple point-cloud butterflies, behind the aurora so it stays unbroken */}
+      <Butterflies />
 
       {/* Aurora borealis, in front of the stars, comets, shooting stars and
           click glows, so those flashes pass behind it instead of cutting through */}
