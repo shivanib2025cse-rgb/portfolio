@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 
 /*
-  Butterflies — point-cloud butterflies drifting behind the page.
+  Butterflies — point-cloud butterflies drifting all over the page,
+  evenly spread out (one grid cell each).
 
   1. Wings
      A forewing and a hindwing are written down as outlines. Random points
@@ -62,15 +63,32 @@ function makeWings(density) {
 
 // ---------- 2. Flight ----------
 
-// The aurora fills the upper sky, so butterflies stay below this line
-// (a fraction of the screen height) and never cut through it
-const TOP = 0.55;
+// The screen is split into a grid with one cell per butterfly. Each
+// butterfly wanders freely but is gently pulled back toward its own cell,
+// so the flock stays evenly spread over the whole page.
+function homes(count, w, h) {
+  const cols = Math.max(1, Math.round(Math.sqrt((count * w) / Math.max(h, 1))));
+  const rows = Math.ceil(count / cols);
+  const cw = w / cols;
+  const ch = h / rows;
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const r = Math.floor(i / cols);
+    // Centre a short last row so it doesn't bunch to one side.
+    const inRow = r === rows - 1 ? count - r * cols : cols;
+    const rw = w / inRow;
+    const c = i - r * cols;
+    out.push({ x: rw * (c + 0.5), y: ch * (r + 0.5), rx: cw * 0.45, ry: ch * 0.45 });
+  }
+  return out;
+}
 
-function makeButterfly(w, h, density) {
+function makeButterfly(home, density) {
   return {
     ...makeWings(density),
-    x: Math.random() * w,
-    y: h * (TOP + Math.random() * (1 - TOP)),
+    home,
+    x: home.x + (Math.random() - 0.5) * home.rx,
+    y: home.y + (Math.random() - 0.5) * home.ry,
     size: 14 + Math.random() * 14,
     heading: Math.random() * Math.PI * 2,
     speed: 22 + Math.random() * 22, // px per second
@@ -85,21 +103,21 @@ function step(bf, t, dt, w, h) {
   // Wandering heading from a few slow sines; turn rate drives the lean.
   const s = bf.seed;
   let turn = 0.9 * Math.sin(t * 0.7 + s) + 0.5 * Math.sin(t * 1.9 + s * 2.3);
-  // Steer back into the lower sky when drifting too high or too low.
-  const top = h * TOP;
-  const bottom = h - 30;
-  if (bf.y < top + 40 || bf.y > bottom - 40) {
-    const want = bf.y < top + 40 ? Math.PI : 0; // PI = downwards, 0 = upwards
+  // Drift back toward its own cell once it strays too far.
+  const dx = (bf.x - bf.home.x) / bf.home.rx;
+  const dy = (bf.y - bf.home.y) / bf.home.ry;
+  const away = Math.hypot(dx, dy);
+  if (away > 1) {
+    const want = Math.atan2(-dx, dy); // heading that points back home
     const diff = Math.atan2(Math.sin(want - bf.heading), Math.cos(want - bf.heading));
-    turn += diff * 2.5;
+    turn += diff * Math.min(3, 1.5 * away);
   }
   bf.heading += turn * dt;
   bf.turn = turn;
   bf.x += Math.sin(bf.heading) * bf.speed * dt;
   bf.y -= Math.cos(bf.heading) * bf.speed * dt;
-  bf.y = Math.max(top, Math.min(bottom, bf.y));
-  const m = 60;
-  if (bf.x < -m) bf.x = w + m; else if (bf.x > w + m) bf.x = -m;
+  bf.x = Math.max(10, Math.min(w - 10, bf.x));
+  bf.y = Math.max(10, Math.min(h - 10, bf.y));
 }
 
 function draw(ctx, bf, t, colors) {
@@ -137,7 +155,7 @@ function draw(ctx, bf, t, colors) {
 // ---------- React wrapper ----------
 
 export default function Butterflies({
-  count = 7,
+  count = 12,
   density = 260,
   colors = ["#c084fc", "#a855f7", "#d8b4fe"],
   className = "absolute inset-0 h-full w-full",
@@ -159,9 +177,13 @@ export default function Butterflies({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
-    window.addEventListener("resize", resize);
-
-    const flock = Array.from({ length: count }, () => makeButterfly(w, h, density));
+    const spots = homes(count, w, h);
+    const flock = spots.map((home) => makeButterfly(home, density));
+    const onResize = () => {
+      resize();
+      homes(count, w, h).forEach((home, i) => (flock[i].home = home));
+    };
+    window.addEventListener("resize", onResize);
 
     const frame = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -180,7 +202,7 @@ export default function Butterflies({
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", onResize);
     };
   }, [count, density, colors.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
 
