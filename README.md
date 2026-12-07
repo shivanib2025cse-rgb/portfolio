@@ -14,14 +14,11 @@ Edit all content (bio, skills, projects, awards, links) in `src/data/data.js`.
 
 ## Deployment
 
-### Vercel
-1. Push this folder to a GitHub repository.
-2. Import the repository at [vercel.com/new](https://vercel.com/new).
-3. Keep the defaults (`Framework: Vite`, `Build Command: npm run build`, `Output Directory: dist`) and deploy.
+The site is hosted on **GitHub Pages** and deploys automatically.
 
-### GitHub Pages
-```bash
-npm run deploy
-```
-This builds with the correct `/portfolio/` base path and publishes `dist` to the `gh-pages` branch.
-Then on GitHub: **Settings → Pages → Source: `gh-pages` branch**. Site URL: https://shivanib2025cse-rgb.github.io/portfolio/
+- Live site: https://shivanib2025cse-rgb.github.io/portfolio/
+- Every push to `main` runs the **Deploy** workflow (`.github/workflows/deploy.yml`), which builds the site and publishes `dist`.
+- GitHub setting: **Settings → Pages → Source: GitHub Actions**.
+- `vite.config.js` must keep `base: "/portfolio/"`, or the deployed page loads blank.
+
+To update the site, commit and push to `main`, then wait for the green tick in the **Actions** tab (about a minute).
