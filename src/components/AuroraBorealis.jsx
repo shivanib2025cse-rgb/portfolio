@@ -115,6 +115,7 @@ export default function AuroraBorealis() {
             0.15 * Math.sin(X * 31 + t * 1.3 + s * 5);
           // fade the curtain out towards its ends
           const ends = Math.min(1, X / 0.12, (1 - X) / 0.12);
+          glow *= Math.max(0, ends) * c.alpha * boost;
           if (glow > 0.8) glow = 0.8 + 0.2 * (1 - Math.exp((0.8 - glow) / 0.2));
           if (glow <= 0.01) continue;
           // colour drifts between the curtain's two colours
