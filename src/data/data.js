@@ -90,8 +90,7 @@ export const projects = [
       "Full-stack banking platform with a web dashboard and a console CLI. Supports savings & current accounts, deposits, withdrawals, atomic fund transfers, fixed deposits, loans with EMI payments, branch reports, and CSV export of the transaction ledger. Built on a Java REST backend with PostgreSQL (Supabase) stored functions, triggers, and views.",
     tech: ["Java", "PostgreSQL", "Supabase", "JDBC", "REST API", "HTML/CSS/JS", "OOP"],
     githubUrl: "https://github.com/shivanib2025cse-rgb/BankAccountManagementSystem",
-    demoUrl: "https://bankaccountmanagementsystem.onrender.com/",
-  },
+    demoUrl: "https://bankaccountmanagementsystem.onrender.com/"
     
   },
   {
