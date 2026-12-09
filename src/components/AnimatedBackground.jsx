@@ -4,6 +4,7 @@ import StarEffects from "./StarEffects";
 import CelestialSky from "./CelestialSky";
 import AuroraBorealis from "./AuroraBorealis";
 import Butterflies from "./Butterflies";
+import Hydrangeas from "./Hydrangeas";
 
 export default function AnimatedBackground() {
   const canvasRef = useRef(null);
@@ -124,6 +125,9 @@ export default function AnimatedBackground() {
 
       {/* Shooting stars (the cursor trail and click burst sit on top of the page, in App) */}
       <StarEffects pointerOn={false} />
+
+      {/* Blooming hydrangea clusters along the edges, under the butterflies */}
+      <Hydrangeas />
 
       {/* Purple point-cloud butterflies, behind the aurora so it stays unbroken */}
       <Butterflies />
