@@ -96,8 +96,11 @@ export default function AnimatedBackground() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#07070b]"
     >
-      {/* Deep space: starfield, nebulae, galaxy, planets, moon and comets */}
-      <CelestialSky />
+      {/* Deep space: starfield, nebulae, galaxy, planets, moon and comets.
+          The hydrangeas sit inside it: over the stars, behind the planets. */}
+      <CelestialSky>
+        <Hydrangeas />
+      </CelestialSky>
 
       {/* Subtle coordinate grid */}
       <div
@@ -125,9 +128,6 @@ export default function AnimatedBackground() {
 
       {/* Shooting stars (the cursor trail and click burst sit on top of the page, in App) */}
       <StarEffects pointerOn={false} />
-
-      {/* Blooming hydrangea clusters along the edges, under the butterflies */}
-      <Hydrangeas />
 
       {/* Purple point-cloud butterflies, behind the aurora so it stays unbroken */}
       <Butterflies />

@@ -1,28 +1,29 @@
 import { useEffect, useRef } from "react";
+import { addSkyTarget, glowLevel } from "./skyClicks";
 
 /*
-  Hydrangeas — mophead hydrangea clusters along the edges of the page
-  that bloom open when the page loads.
+  Hydrangeas — see-through, iridescent mophead hydrangeas along the edges
+  of the page that bloom open when the page loads and glow when touched.
 
   1. Clusters
      Each cluster is a dome of small four-petal florets, laid out on a
-     sunflower spiral so they cover the dome evenly. Outer florets are
-     drawn first and a little darker, so the cluster reads as round.
-     A few dark leaves sit behind it.
+     sunflower spiral so they cover the dome evenly. A few leaves sit
+     behind it.
 
-  2. Blooming
-     Florets open from the middle of each cluster outwards: each petal
-     grows and unfolds into place. Once open, the clusters sway gently
-     and a few loose petals drift down.
+  2. Iridescence
+     Every petal's colour slides slowly around the blue → violet → pink
+     range, with each petal of a floret a little further along, like
+     light on a soap bubble. Petals are half see-through, so the stars
+     and nebulae show through them.
+
+  3. Blooming
+     Florets open from the middle of each cluster outwards. Once open,
+     the clusters sway gently and a few loose petals drift down.
+
+  4. Touch
+     Florets under the cursor (or a finger) light up. Clicking or tapping
+     a cluster makes the whole cluster glow, the same way the planets do.
 */
-
-// Colour pairs per cluster (inner tint → outer tint).
-const PALETTES = [
-  ["#bfdbfe", "#818cf8"], // sky blue → indigo
-  ["#ddd6fe", "#a855f7"], // lavender → violet
-  ["#fbcfe8", "#c084fc"], // pink → purple
-  ["#c7d2fe", "#60a5fa"], // periwinkle → blue
-];
 
 // Where the clusters sit, as fractions of the screen, with a size factor.
 // They hug the left and right edges so the content column stays clear.
@@ -37,32 +38,29 @@ const SPOTS = [
   { x: 0.98, y: 0.08, r: 0.7 },
 ];
 
-const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+// Starting hue of each cluster (blue 210, violet 270, pink 320).
+const BASE_HUES = [215, 270, 300, 240];
 
-function mix(a, b, t) {
-  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
-  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
-  return pa.map((v, i) => Math.round(v + (pb[i] - v) * t));
-}
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+const PETAL_ALPHA = 0.42; // how see-through the petals are at rest
 
 function makeCluster(spot, index) {
-  const [inner, outer] = PALETTES[index % PALETTES.length];
   const count = 70 + Math.floor(Math.random() * 25);
   const florets = [];
   for (let i = 0; i < count; i++) {
     const d = Math.sqrt((i + 0.5) / count); // 0 centre → 1 edge
     const a = i * GOLDEN;
     const jitter = 0.06;
-    const rgb = mix(inner, outer, Math.min(1, d * 0.9 + Math.random() * 0.25));
-    const shade = 1 - d * 0.35; // darker towards the rim → dome
     florets.push({
       x: Math.cos(a) * d * 0.92 + (Math.random() - 0.5) * jitter,
       y: Math.sin(a) * d * 0.85 + (Math.random() - 0.5) * jitter,
       d,
       size: 0.17 - d * 0.04 + Math.random() * 0.03,
       rot: Math.random() * Math.PI,
-      color: rgb.map((v) => Math.round(v * shade)),
-      delay: d * 2.2 + Math.random() * 0.5, // seconds after the cluster starts
+      hue: d * 40 + Math.random() * 25,
+      light: 78 - d * 14, // lighter in the middle → dome
+      delay: d * 2.2 + Math.random() * 0.5,
+      glow: 0, // eased towards how close the pointer is
     });
   }
   // Outer florets first, inner ones on top.
@@ -82,8 +80,10 @@ function makeCluster(spot, index) {
     spot,
     florets,
     leaves,
+    hue: BASE_HUES[index % BASE_HUES.length],
     start: 0.3 + index * 0.35 + Math.random() * 0.3,
     seed: Math.random() * 100,
+    clickedAt: null,
   };
 }
 
@@ -101,32 +101,56 @@ function petalPath(ctx, len) {
   ctx.quadraticCurveTo(len * 0.35, len * 0.55, 0, 0);
 }
 
-function drawLeaf(ctx, leaf, R, grow) {
+// Hue that drifts with time and position: the iridescent shimmer.
+// It always stays between blue (~197) and pink (~327), never orange or green.
+function shimmer(base, offset, t, seed) {
+  return 262 + 65 * Math.sin(t * 0.35 + offset * 0.04 + base * 0.02 + seed);
+}
+
+function drawLeaf(ctx, leaf, R, grow, t, seed) {
   const len = leaf.len * R * grow;
   const wid = leaf.width * len;
+  const hue = 150 + 25 * Math.sin(t * 0.3 + leaf.angle + seed); // green ↔ teal
   ctx.save();
   ctx.rotate(leaf.angle);
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.quadraticCurveTo(len * 0.45, -wid, len, 0);
   ctx.quadraticCurveTo(len * 0.45, wid, 0, 0);
-  ctx.fillStyle = "rgba(22, 78, 52, 0.85)";
+  ctx.fillStyle = `hsla(${hue}, 55%, 28%, 0.45)`;
   ctx.fill();
+  ctx.strokeStyle = `hsla(${hue + 30}, 70%, 60%, 0.25)`;
+  ctx.lineWidth = 1;
+  ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(len * 0.95, 0);
-  ctx.strokeStyle = "rgba(74, 160, 110, 0.35)";
-  ctx.lineWidth = 1;
   ctx.stroke();
   ctx.restore();
 }
 
-function drawCluster(ctx, c, t, w, h, unit) {
+function drawCluster(ctx, c, t, now, w, h, unit, pointer, dt) {
   const R = unit * c.spot.r;
   const cx = c.spot.x * w;
   const cy = c.spot.y * h;
   const local = t - c.start;
   if (local <= 0) return;
+
+  const clickGlow = glowLevel(c.clickedAt, now);
+
+  // Soft light behind a tapped cluster.
+  if (clickGlow > 0) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.6);
+    g.addColorStop(0, `hsla(${c.hue + 20}, 90%, 70%, ${0.22 * clickGlow})`);
+    g.addColorStop(1, `hsla(${c.hue}, 90%, 60%, 0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 
   const sway = Math.sin(t * 0.6 + c.seed) * 0.035;
   ctx.save();
@@ -136,30 +160,56 @@ function drawCluster(ctx, c, t, w, h, unit) {
   ctx.translate(0, -R * 1.2);
 
   const leafGrow = Math.min(1, local / 1.2);
-  for (const leaf of c.leaves) drawLeaf(ctx, leaf, R, easeOutBack(leafGrow));
+  for (const leaf of c.leaves) drawLeaf(ctx, leaf, R, easeOutBack(leafGrow), t, c.seed);
 
+  const reach = Math.max(60, R * 0.55); // how far the pointer's glow spreads
   for (const f of c.florets) {
     const p = Math.min(1, Math.max(0, (local - 0.4 - f.delay) / 1.1));
     if (p <= 0) continue;
+
+    // Ease each floret's glow towards how close the pointer is.
+    let target = 0;
+    if (pointer) {
+      const dist = Math.hypot(cx + f.x * R - pointer.x, cy + f.y * R - pointer.y);
+      target = Math.max(0, 1 - dist / reach);
+    }
+    f.glow += (target - f.glow) * Math.min(1, dt * (target > f.glow ? 10 : 2.5));
+    const glow = Math.max(f.glow, clickGlow);
+
     const open = easeOutBack(p);
     const wobble = Math.sin(t * 1.3 + f.rot * 5 + c.seed) * 0.05;
-    const len = f.size * R * open;
-    const [r, g, b] = f.color;
+    const len = f.size * R * open * (1 + glow * 0.12);
 
     ctx.save();
     ctx.translate(f.x * R, f.y * R);
     ctx.rotate(f.rot + wobble + (1 - p) * 0.9); // unfolds as it opens
-    ctx.globalAlpha = Math.min(1, p * 1.5) * 0.92;
-    ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+    const fade = Math.min(1, p * 1.5);
+    const alpha = PETAL_ALPHA + glow * 0.3;
+    const light = f.light + glow * 8;
+    if (glow > 0.05) {
+      ctx.shadowBlur = 12 * glow;
+      ctx.shadowColor = `hsla(${shimmer(c.hue, f.hue, t, c.seed)}, 100%, 75%, ${glow})`;
+    }
     for (let k = 0; k < 4; k++) {
+      // each petal a little further round the colour wheel
+      const hue = shimmer(c.hue, f.hue + k * 18, t, c.seed);
       petalPath(ctx, len);
+      ctx.globalAlpha = fade * alpha;
+      ctx.fillStyle = `hsl(${hue}, 85%, ${light}%)`;
       ctx.fill();
+      // pearly rim
+      ctx.globalAlpha = fade * (0.35 + glow * 0.5);
+      ctx.strokeStyle = `hsl(${hue + 60}, 100%, 88%)`;
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
       ctx.rotate(Math.PI / 2);
     }
     // Pale eye in the middle of each floret.
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = fade * (0.6 + glow * 0.4);
     ctx.beginPath();
     ctx.arc(0, 0, Math.max(0.6, len * 0.14), 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+    ctx.fillStyle = "#ffffff";
     ctx.fill();
     ctx.restore();
   }
@@ -178,7 +228,8 @@ function makeFallingPetal(clusters, w, h, unit) {
     rot: Math.random() * Math.PI * 2,
     spin: (Math.random() - 0.5) * 2,
     size: 4 + Math.random() * 4,
-    color: f.color,
+    hue: c.hue + f.hue,
+    seed: c.seed,
     life: 0,
   };
 }
@@ -193,6 +244,7 @@ export default function Hydrangeas({ className = "absolute inset-0 h-full w-full
     const ctx = canvas.getContext("2d");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let w = 0, h = 0, unit = 0, raf = 0;
+    let pointer = null;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -205,7 +257,6 @@ export default function Hydrangeas({ className = "absolute inset-0 h-full w-full
       unit = Math.max(48, Math.min(130, Math.min(w, h) * 0.13));
     };
     resize();
-    window.addEventListener("resize", resize);
 
     const clusters = SPOTS.map(makeCluster);
     const petals = [];
@@ -214,11 +265,11 @@ export default function Hydrangeas({ className = "absolute inset-0 h-full w-full
 
     const frame = (now) => {
       const t = still ? 999 : (now - t0) / 1000;
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = still ? 1 : Math.min(0.05, (now - last) / 1000);
       last = now;
       ctx.clearRect(0, 0, w, h);
 
-      for (const c of clusters) drawCluster(ctx, c, t, w, h, unit);
+      for (const c of clusters) drawCluster(ctx, c, t, now, w, h, unit, pointer, dt);
 
       // A few loose petals drift down once everything has bloomed.
       if (!still && t > 6) {
@@ -235,12 +286,11 @@ export default function Hydrangeas({ className = "absolute inset-0 h-full w-full
             petals.splice(i, 1);
             continue;
           }
-          const [r, g, b] = p.color;
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
-          ctx.globalAlpha = Math.min(1, p.life) * 0.8;
-          ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+          ctx.globalAlpha = Math.min(1, p.life) * 0.55;
+          ctx.fillStyle = `hsl(${shimmer(p.hue, 0, t, p.seed + p.rot)}, 85%, 75%)`;
           petalPath(ctx, p.size);
           ctx.fill();
           ctx.restore();
@@ -249,11 +299,63 @@ export default function Hydrangeas({ className = "absolute inset-0 h-full w-full
       ctx.globalAlpha = 1;
       if (!still) raf = requestAnimationFrame(frame);
     };
+    const redraw = () => requestAnimationFrame(frame);
+
+    // Pointer glow: follows the mouse; on touch screens, the finger while
+    // it is down.
+    const onMove = (e) => {
+      pointer = { x: e.clientX, y: e.clientY };
+      if (still) redraw();
+    };
+    const onLeave = (e) => {
+      if (e.type === "pointerup" && e.pointerType === "mouse") return;
+      pointer = null;
+      if (still) redraw();
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onMove, { passive: true });
+    window.addEventListener("pointerup", onLeave);
+    window.addEventListener("pointercancel", onLeave);
+    document.addEventListener("pointerleave", onLeave);
+
+    // Click or tap a cluster: the whole cluster glows. Planets win when
+    // both are under the click (they have a lower priority number).
+    const removers = clusters.map((c) =>
+      addSkyTarget({
+        priority: 3,
+        hit: (x, y) => {
+          const R = unit * c.spot.r;
+          const d = Math.hypot(x - c.spot.x * w, y - c.spot.y * h);
+          return d < R ? d / R : null;
+        },
+        glow: (at) => {
+          // (with no animation loop, start it already at full glow)
+          c.clickedAt = still ? at - 500 : at;
+          if (still) {
+            // no animation loop: light it up, then let it go out
+            redraw();
+            setTimeout(() => { c.clickedAt = null; redraw(); }, 2000);
+          }
+        },
+      })
+    );
+
+    const onResize = () => {
+      resize();
+      if (still) redraw();
+    };
+    window.addEventListener("resize", onResize);
     raf = requestAnimationFrame(frame);
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onMove);
+      window.removeEventListener("pointerup", onLeave);
+      window.removeEventListener("pointercancel", onLeave);
+      document.removeEventListener("pointerleave", onLeave);
+      removers.forEach((remove) => remove());
     };
   }, []);
 
