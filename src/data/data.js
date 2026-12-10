@@ -206,25 +206,6 @@ export const achievements = [
     description: "Participated in a cybersecurity workshop run by Intellexa, a club at my college.",
   },
   {
-    id: "techgium",
-    category: "Engineering Challenge",
-    title: "Techgium",
-    organization: "L&T Technology Services",
-    description: "Award recognition at Techgium, L&T Technology Services' engineering challenge.",
-  },
-  {
-    id: "ai-summits",
-    category: "AI Summits",
-    title: "AI Summit Awards",
-    description: "Awards won at AI summits.",
-  },
-  {
-    id: "designathon",
-    category: "Design",
-    title: "Designathon Award",
-    description: "Award winner at a Designathon.",
-  },
-  {
     id: "sih",
     category: "Hackathon",
     title: "Smart India Hackathon",
