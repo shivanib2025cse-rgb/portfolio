@@ -129,60 +129,57 @@ function drawLeaf(ctx, leaf, R, grow, t, seed) {
   ctx.restore();
 }
 
-function drawCluster(ctx, c, t, now, w, h, unit, pointer, dt) {
+// Ease each floret's glow towards how close the pointer is. Cheap, so it
+// runs every frame; returns true while anything in the cluster is lit.
+function updateGlow(c, w, h, unit, pointer, dt) {
   const R = unit * c.spot.r;
   const cx = c.spot.x * w;
   const cy = c.spot.y * h;
-  const local = t - c.start;
-  if (local <= 0) return;
-
-  const clickGlow = glowLevel(c.clickedAt, now);
-
-  // Soft light behind a tapped cluster.
-  if (clickGlow > 0) {
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.6);
-    g.addColorStop(0, `hsla(${c.hue + 20}, 90%, 70%, ${0.22 * clickGlow})`);
-    g.addColorStop(1, `hsla(${c.hue}, 90%, 60%, 0)`);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  const sway = Math.sin(t * 0.6 + c.seed) * 0.035;
-  ctx.save();
-  // Sway around a point below the cluster, like a stem bending.
-  ctx.translate(cx, cy + R * 1.2);
-  ctx.rotate(sway);
-  ctx.translate(0, -R * 1.2);
-
-  const leafGrow = Math.min(1, local / 1.2);
-  for (const leaf of c.leaves) drawLeaf(ctx, leaf, R, easeOutBack(leafGrow), t, c.seed);
-
   const reach = Math.max(60, R * 0.55); // how far the pointer's glow spreads
+  let lit = false;
   for (const f of c.florets) {
-    const p = Math.min(1, Math.max(0, (local - 0.4 - f.delay) / 1.1));
-    if (p <= 0) continue;
-
-    // Ease each floret's glow towards how close the pointer is.
     let target = 0;
     if (pointer) {
       const dist = Math.hypot(cx + f.x * R - pointer.x, cy + f.y * R - pointer.y);
       target = Math.max(0, 1 - dist / reach);
     }
     f.glow += (target - f.glow) * Math.min(1, dt * (target > f.glow ? 10 : 2.5));
-    const glow = Math.max(f.glow, clickGlow);
+    if (f.glow < 0.005) f.glow = 0;
+    else lit = true;
+  }
+  return lit;
+}
 
+// Paint a cluster (leaves and florets, no sway) into its own small canvas,
+// centred on the cluster. The main loop reuses this picture every frame and
+// only repaints it now and then, which keeps the page fast.
+function paintCluster(c, t, R, dpr, clickGlow) {
+  const local = t - c.start;
+  const half = Math.ceil(R * 1.7);
+  const size = Math.ceil(half * 2 * dpr);
+  if (!c.cache || c.cache.width !== size) {
+    c.cache = document.createElement("canvas");
+    c.cache.width = c.cache.height = size;
+  }
+  c.half = half;
+  const ctx = c.cache.getContext("2d");
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, size, size);
+  ctx.setTransform(dpr, 0, 0, dpr, half * dpr, half * dpr);
+
+  const leafGrow = Math.min(1, local / 1.2);
+  for (const leaf of c.leaves) drawLeaf(ctx, leaf, R, easeOutBack(leafGrow), t, c.seed);
+
+  for (const f of c.florets) {
+    const p = Math.min(1, Math.max(0, (local - 0.4 - f.delay) / 1.1));
+    if (p <= 0) continue;
+    const glow = Math.max(f.glow, clickGlow);
     const open = easeOutBack(p);
-    const wobble = Math.sin(t * 1.3 + f.rot * 5 + c.seed) * 0.05;
     const len = f.size * R * open * (1 + glow * 0.12);
 
     ctx.save();
     ctx.translate(f.x * R, f.y * R);
-    ctx.rotate(f.rot + wobble + (1 - p) * 0.9); // unfolds as it opens
+    ctx.rotate(f.rot + (1 - p) * 0.9); // unfolds as it opens
     const fade = Math.min(1, p * 1.5);
     const alpha = PETAL_ALPHA + glow * 0.3;
     const light = f.light + glow * 8;
@@ -213,6 +210,49 @@ function drawCluster(ctx, c, t, now, w, h, unit, pointer, dt) {
     ctx.fill();
     ctx.restore();
   }
+}
+
+function drawCluster(ctx, c, t, now, w, h, unit, dpr, pointer, dt, tick, index) {
+  const R = unit * c.spot.r;
+  const cx = c.spot.x * w;
+  const cy = c.spot.y * h;
+  const local = t - c.start;
+  if (local <= 0) return;
+
+  const clickGlow = glowLevel(c.clickedAt, now);
+  const lit = updateGlow(c, w, h, unit, pointer, dt);
+
+  // Repaint only while blooming or glowing, or every 24th frame for the
+  // slow colour shimmer (clusters take turns so they don't all repaint at once).
+  const blooming = local < 4.5;
+  const due = (tick + index * 3) % 24 === 0;
+  if (!c.cache || c.cacheR !== R || blooming || lit || clickGlow > 0 || c.wasLit || due) {
+    paintCluster(c, t, R, dpr, clickGlow);
+    c.cacheR = R;
+  }
+  c.wasLit = lit || clickGlow > 0; // one more repaint after the glow ends
+
+  // Soft light behind a tapped cluster.
+  if (clickGlow > 0) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.6);
+    g.addColorStop(0, `hsla(${c.hue + 20}, 90%, 70%, ${0.22 * clickGlow})`);
+    g.addColorStop(1, `hsla(${c.hue}, 90%, 60%, 0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Sway the whole picture around a point below it, like a stem bending.
+  const sway = Math.sin(t * 0.6 + c.seed) * 0.035;
+  ctx.save();
+  ctx.translate(cx, cy + R * 1.2);
+  ctx.rotate(sway);
+  ctx.translate(0, -R * 1.2);
+  ctx.drawImage(c.cache, -c.half, -c.half, c.half * 2, c.half * 2);
   ctx.restore();
 }
 
@@ -243,11 +283,11 @@ export default function Hydrangeas({ className = "absolute inset-0 h-full w-full
     const canvas = ref.current;
     const ctx = canvas.getContext("2d");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let w = 0, h = 0, unit = 0, raf = 0;
+    let w = 0, h = 0, unit = 0, raf = 0, dpr = 1, tick = 0;
     let pointer = null;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = w * dpr;
@@ -269,7 +309,8 @@ export default function Hydrangeas({ className = "absolute inset-0 h-full w-full
       last = now;
       ctx.clearRect(0, 0, w, h);
 
-      for (const c of clusters) drawCluster(ctx, c, t, now, w, h, unit, pointer, dt);
+      tick++;
+      clusters.forEach((c, i) => drawCluster(ctx, c, t, now, w, h, unit, dpr, pointer, dt, tick, i));
 
       // A few loose petals drift down once everything has bloomed.
       if (!still && t > 6) {
