@@ -34,7 +34,7 @@ export const about = {
     institution: "Rajalakshmi Engineering College",
     location: "Chennai, Tamil Nadu",
     year: "2nd Year · 2025 – 2029",
-    cgpa: "9.12",
+    cgpa: "9.2",
     highlights: [
       "Specialization in Artificial Intelligence & Machine Learning",
       "Hands-on projects in Java, Python, and full-stack web development",
@@ -117,6 +117,8 @@ export const projects = [
     description:
       "Built for Smart India Hackathon 2026 on problem statement SIH26047, \u201cPatient Case-Taking Software\u201d, set by the Ministry of Ayush. MediKiosk helps take a patient\u2019s case history in a structured way for doctors.",
     tech: ["Smart India Hackathon", "HealthTech"],
+    githubUrl: "https://github.com/shivanib2025cse-rgb/medikiosk",
+    demoUrl: "https://medikiosk-sooty.vercel.app",
   },
 ];
 
