@@ -15,7 +15,20 @@
 
 const TAU = Math.PI * 2;
 const cv = document.getElementById('gl');
-const gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+// Try the best WebGL settings first, then simpler ones, so the page still
+// draws on computers whose graphics driver refuses some options.
+const gl =
+  cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true }) ||
+  cv.getContext('webgl', { alpha: false }) ||
+  cv.getContext('webgl') ||
+  cv.getContext('experimental-webgl');
+if (!gl) {
+  document.body.innerHTML =
+    '<p style="color:#ddd;font:16px system-ui;text-align:center;margin-top:40vh;padding:0 20px">' +
+    'This animation needs WebGL, which is turned off in this browser.<br>' +
+    'Turn on hardware / graphics acceleration in your browser settings and reload.</p>';
+  throw new Error('WebGL unavailable');
+}
 
 let _s = 20261110;
 function rand() { _s = (_s * 1664525 + 1013904223) >>> 0; return _s / 4294967296; }
