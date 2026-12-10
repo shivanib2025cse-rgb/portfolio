@@ -337,19 +337,13 @@ function paintSphere(R, light, dark, craters) {
   return c;
 }
 
-export default function CelestialSky({ children }) {
+export default function CelestialSky() {
   const canvasRef = useRef(null);
-  const frontRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    // Two canvases: the deep sky at the back, the planets and comet in
-    // front. Anything passed as children (the hydrangeas) sits between them.
-    const backCtx = canvas.getContext("2d");
-    const front = frontRef.current;
-    const frontCtx = front.getContext("2d");
-    let ctx = backCtx;
+    const ctx = canvas.getContext("2d");
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -377,12 +371,7 @@ export default function CelestialSky({ children }) {
       canvas.height = height * dpr;
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
-      backCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      front.width = width * dpr;
-      front.height = height * dpr;
-      front.style.width = `${width}px`;
-      front.style.height = `${height}px`;
-      frontCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const unit = Math.min(width, height);
       const small = width < 768;
@@ -438,9 +427,7 @@ export default function CelestialSky({ children }) {
     const draw = (now) => {
       const t = (now - start) / 1000;
       const dt = 1 / 60;
-      ctx = backCtx;
-      backCtx.clearRect(0, 0, width, height);
-      frontCtx.clearRect(0, 0, width, height);
+      ctx.clearRect(0, 0, width, height);
       if (!layers) return;
 
       // Deep-space starfield, drifting a little slower than the page on scroll
@@ -519,9 +506,6 @@ export default function CelestialSky({ children }) {
         ctx.drawImage(layers.galaxy, -gs / 2, -gs / 2, gs, gs);
       }
       ctx.restore();
-
-      // Planets and the comet go on the front canvas, over the hydrangeas
-      ctx = frontCtx;
 
       // Distant small planet
       const fr = layers.far.width / 2;
@@ -714,11 +698,5 @@ export default function CelestialSky({ children }) {
     };
   }, []);
 
-  return (
-    <>
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-      {children}
-      <canvas ref={frontRef} className="absolute inset-0 h-full w-full" />
-    </>
-  );
+  return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />;
 }
