@@ -91,7 +91,16 @@ export const projects = [
     tech: ["Java", "PostgreSQL", "Supabase", "JDBC", "REST API", "HTML/CSS/JS", "OOP"],
     githubUrl: "https://github.com/shivanib2025cse-rgb/BankAccountManagementSystem",
     demoUrl: "https://bankaccountmanagementsystem.onrender.com/"
-    
+
+  },
+  {
+    id: "lily",
+    title: "Lily — Generative 3D Flowers in WebGL",
+    description:
+      "A bouquet of lilies drawn entirely from points and lines in raw WebGL, with no libraries. Petals, stamens, buds, leaves and stems are built from parametric surfaces, then brought to life with custom shaders: a slow breathing wobble, rippling petals and shimmering grains. The bouquet turns to follow your cursor.",
+    tech: ["WebGL", "GLSL Shaders", "JavaScript", "Generative Art", "3D Graphics"],
+    githubUrl: "https://github.com/shivanib2025cse-rgb/lily",
+    demoUrl: "https://shivanib2025cse-rgb.github.io/portfolio/lily.html",
   },
   {
     id: "keyboard-therapist",
