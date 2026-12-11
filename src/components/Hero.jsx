@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Download, Github, Sparkles } from "lucide-react";
 import { contact, profile } from "../data/data";
+import ProfileCard from "./ProfileCard";
 
 function useTypingEffect(phrases, typingSpeed = 55, deletingSpeed = 30, pauseMs = 2200) {
   const [phraseIndex, setPhraseIndex] = useState(0);
@@ -33,6 +34,10 @@ function useTypingEffect(phrases, typingSpeed = 55, deletingSpeed = 30, pauseMs 
   }, [charIndex, deleting, phraseIndex, phrases, typingSpeed, deletingSpeed, pauseMs]);
 
   return (phrases[phraseIndex] || "").slice(0, charIndex);
+}
+
+function scrollToContact() {
+  document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
 }
 
 export default function Hero() {
@@ -126,34 +131,40 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Orbital motif */}
+        {/* Profile card (React Bits ProfileCard) */}
         <motion.div
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, delay: 0.2 }}
-          aria-hidden="true"
-          className="hidden justify-center lg:col-span-4 lg:flex"
+          className="flex min-w-0 justify-center lg:col-span-4"
         >
-          <div className="relative flex h-72 w-72 items-center justify-center">
-            <div className="absolute inset-0 rounded-full bg-violet-600/15 blur-3xl" />
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
-              className="absolute inset-2 rounded-full border border-dashed border-violet-500/35"
+          <div className="hero-profile-card relative w-[280px] max-w-full sm:w-[300px] lg:w-full lg:max-w-[320px]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-6 rounded-full bg-violet-600/15 blur-3xl"
             />
-            <motion.div
-              animate={{ rotate: -360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-              className="absolute inset-10 rounded-full border border-violet-400/25"
+            <ProfileCard
+              name={profile.fullName}
+              title="CSE Student | AI/ML Enthusiast"
+              handle="shivani"
+              status="Available for Opportunities"
+              statusColor="#a78bfa"
+              contactText="Contact Me"
+              avatarUrl={`${import.meta.env.BASE_URL}images/shivani.png`}
+              iconUrl={`${import.meta.env.BASE_URL}assets/demo/iconpattern.png`}
+              backdropColor="#1c1530"
+              holo={0.8}
+              glare={0.5}
+              tiltStrength={12}
+              parallax={8}
+              radius={16}
+              enableTilt={true}
+              intro={true}
+              showUserInfo={true}
+              enableMobileTilt={false}
+              theme="dark"
+              onContactClick={scrollToContact}
             />
-            <div className="glass-card relative flex h-40 w-40 flex-col items-center justify-center rounded-full text-center shadow-glow">
-              <span className="font-display text-2xl font-bold text-violet-300">
-                {"</>"}
-              </span>
-              <span className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-slate-300">
-                AI × Code
-              </span>
-            </div>
           </div>
         </motion.div>
       </div>

@@ -133,3 +133,21 @@ main .bg-clip-text {
   filter: drop-shadow(1px 1px 0 #4c1d95) drop-shadow(1px 1px 0 #2e1065)
     drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
 }
+
+/* Hero ProfileCard (React Bits): tint its dark theme toward the site's violet.
+   The component sets these variables inline, so the overrides need !important. */
+.hero-profile-card .profile-card {
+  --pc-frame: rgba(22, 15, 40, 0.62) !important;
+  --pc-frame-edge: rgba(167, 139, 250, 0.24) !important;
+  --pc-frame-highlight: rgba(221, 214, 254, 0.12) !important;
+  --pc-frame-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.85), 0 0 40px -12px rgba(139, 92, 246, 0.45) !important;
+  --pc-tile: linear-gradient(180deg, #2b2142 0%, #1b142d 100%) !important;
+  --pc-tile-edge: rgba(167, 139, 250, 0.16) !important;
+  --pc-ink: #ede9fe !important;
+  --pc-muted: rgba(221, 214, 254, 0.68) !important;
+}
+
+/* Let "Available for Opportunities" wrap instead of being cut off */
+.hero-profile-card .profile-card__status {
+  white-space: normal;
+}
