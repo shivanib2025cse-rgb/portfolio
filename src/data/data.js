@@ -104,12 +104,13 @@ export const projects = [
     demoUrl: `${import.meta.env.BASE_URL}lily.html`,
   },
   {
-    id: "keyboard-therapist",
-    title: "Keyboard Therapist",
+    id: "nuclear-simulation",
+    title: "Nuclear Core — Power Plant Simulation",
     description:
-      "A playful web app where every key on the keyboard is a patient. Press a key, physically or with the mouse, and it shares what it has been going through. Includes random patient sessions, live clinic statistics, recent patients and a tongue-in-cheek \u201cHow useless is this?\u201d meter.",
-    tech: ["Web App", "Vercel"],
-    demoUrl: "https://keyboard-therapist.vercel.app",
+      "An educational simulator that shows how a nuclear power plant turns heat into electricity. Explore a 3D plant model with 14 components, follow live charts and alerts, run four guided scenarios, replay past runs, and test yourself in the learning center. The physics is simplified for learning.",
+    tech: ["React", "TypeScript", "Three.js", "Zustand", "Recharts", "Tailwind CSS"],
+    githubUrl: "https://github.com/shivanib2025cse-rgb/Nuclear_Simulation",
+    demoUrl: "https://nuclearsimulation.vercel.app",
   },
   {
     id: "medikiosk",
