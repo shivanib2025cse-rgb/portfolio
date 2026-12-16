@@ -22,3 +22,7 @@ The site is hosted on **GitHub Pages** and deploys automatically.
 - `vite.config.js` must keep `base: "/portfolio/"`, or the deployed page loads blank.
 
 To update the site, commit and push to `main`, then wait for the green tick in the **Actions** tab (about a minute).
+
+## License
+
+[MIT](LICENSE), except `public/lily.html`, which is not covered by this license.
