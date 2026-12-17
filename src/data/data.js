@@ -5,11 +5,11 @@ export const profile = {
   name: "Shivani B",
   fullName: "Shivani Balakathiresan",
   initials: "SB",
-  tagline: "CSE student building intelligent, real-world software",
+  tagline: "CSE student building practical, real-world software",
   typingPhrases: [
-    "AI/ML Enthusiast · Developer · Problem Solver",
+    "Full Stack Developer · CSE Student · Problem Solver",
     "Java · Python · React · MySQL",
-    "Building Intelligent Systems",
+    "Building Real-World Software",
   ],
   resumeUrl: `${import.meta.env.BASE_URL}resume.pdf`, // File lives in public/resume.pdf
 };
@@ -26,7 +26,7 @@ export const navLinks = [
 
 export const about = {
   bio: [
-    "I am a 2nd-year Computer Science & Engineering (AI & ML) undergraduate at Rajalakshmi Engineering College, Chennai, passionate about building intelligent systems and practical software that solves real-world problems.",
+    "I am a 2nd-year Computer Science & Engineering undergraduate at Rajalakshmi Engineering College, Chennai, passionate about building practical software that solves real-world problems.",
     "Outside of coding, I read widely across world literature and history, drawing perspective from how ideas evolve across centuries.",
   ],
   education: {
@@ -36,13 +36,11 @@ export const about = {
     year: "2nd Year · 2025 – 2029",
     cgpa: "9.21",
     highlights: [
-      "Specialization in Artificial Intelligence & Machine Learning",
       "Hands-on projects in Java, Python, and full-stack web development",
       "Active competitor in national hackathons and engineering challenges",
     ],
   },
   interests: [
-    "Artificial Intelligence & ML",
     "Data Science",
     "Full-Stack Development",
     "Literature",
@@ -56,7 +54,7 @@ export const skillGroups = [
     items: ["Python", "Java", "C", "SQL", "JavaScript"],
   },
   {
-    category: "Data Science & ML",
+    category: "Data Science",
     items: [
       "Pandas",
       "NumPy",
@@ -157,7 +155,7 @@ export const achievements = [
     title: "Internet of Things — Elite + Gold",
     organization: "NPTEL",
     year: "Jul – Oct 2026",
-    description: "Scored 97% in the NPTEL Internet of Things course, earning Elite + Gold certification.",
+    description: "Scored 94% in the NPTEL Internet of Things course, earning Elite + Gold certification.",
   },
   {
     id: "tech-fiesta-coding",
@@ -235,7 +233,7 @@ export const codingProfiles = [
     platform: "GitHub",
     handle: "shivanib2025cse-rgb",
     url: "https://github.com/shivanib2025cse-rgb",
-    tagline: "Open-source repositories, AI/ML experiments, simulations, and coursework.",
+    tagline: "Open-source repositories, simulations, and coursework.",
   },
 ];
 

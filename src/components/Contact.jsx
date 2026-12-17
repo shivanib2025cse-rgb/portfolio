@@ -35,7 +35,7 @@ export default function Contact() {
       <SectionTitle
         eyebrow="Contact"
         title="Let's Connect"
-        subtitle="Open to internships, AI/ML collaborations, and engineering projects."
+        subtitle="Open to internships, collaborations, and engineering projects."
       />
 
       <div className="grid gap-8 lg:grid-cols-12">

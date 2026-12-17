@@ -9,7 +9,7 @@ export default function About() {
       <SectionTitle
         eyebrow="About"
         title="Curious Mind, Practical Builder"
-        subtitle="Combining a strong foundation in computer science with modern machine learning and software engineering."
+        subtitle="Combining a strong foundation in computer science with modern full-stack development and software engineering."
       />
 
       <div className="flex flex-col gap-8">

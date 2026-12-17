@@ -9,7 +9,7 @@ export default function Achievements() {
       <SectionTitle
         eyebrow="Achievements"
         title="Awards, Certifications & Workshops"
-        subtitle="Highlights from coding contests, certifications, workshops, hackathons, and AI summits."
+        subtitle="Highlights from coding contests, certifications, workshops, and hackathons."
       />
 
       <div className="relative ml-3 border-l border-violet-500/30 pl-8 sm:ml-4 sm:pl-10">
