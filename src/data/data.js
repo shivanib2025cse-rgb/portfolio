@@ -11,7 +11,7 @@ export const profile = {
     "Java · Python · React · MySQL",
     "Building Intelligent Systems",
   ],
-  resumeUrl: null, // To show a "Download Resume" button, add public/resume.pdf and set this to `${import.meta.env.BASE_URL}resume.pdf`
+  resumeUrl: `${import.meta.env.BASE_URL}resume.pdf`, // File lives in public/resume.pdf
 };
 
 export const navLinks = [
