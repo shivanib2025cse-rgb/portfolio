@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Download, Github, Sparkles } from "lucide-react";
 import { contact, profile } from "../data/data";
+import ProfileCard from "./ProfileCard/ProfileCard";
+import shivaniPhoto from "../assets/shivani-cutout.webp";
+import shivaniMini from "../assets/shivani-mini.jpg";
+import starPattern from "../assets/starpattern.webp";
 
 function useTypingEffect(phrases, typingSpeed = 55, deletingSpeed = 30, pauseMs = 2200) {
   const [phraseIndex, setPhraseIndex] = useState(0);
@@ -126,35 +130,37 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Orbital motif */}
+        {/* Profile card */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
+          initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, delay: 0.2 }}
-          aria-hidden="true"
-          className="hidden justify-center lg:col-span-4 lg:flex"
+          className="flex justify-center lg:col-span-4"
         >
-          <div className="relative flex h-72 w-72 items-center justify-center">
-            <div className="absolute inset-0 rounded-full bg-violet-600/15 blur-3xl" />
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
-              className="absolute inset-2 rounded-full border border-dashed border-violet-500/35"
-            />
-            <motion.div
-              animate={{ rotate: -360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-              className="absolute inset-10 rounded-full border border-violet-400/25"
-            />
-            <div className="glass-card relative flex h-40 w-40 flex-col items-center justify-center rounded-full text-center shadow-glow">
-              <span className="font-display text-2xl font-bold text-violet-300">
-                {"</>"}
-              </span>
-              <span className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-slate-300">
-                Full Stack
-              </span>
-            </div>
-          </div>
+          <ProfileCard
+            name={profile.name}
+            title="Full Stack Developer"
+            handle="shivanib2025cse-rgb"
+            status="Online"
+            contactText="Contact"
+            avatarUrl={shivaniPhoto}
+            miniAvatarUrl={shivaniMini}
+            iconUrl={starPattern}
+            backdropColor="#2a1458"
+            holo={0.8}
+            glare={0.5}
+            tiltStrength={12}
+            parallax={8}
+            radius={16}
+            enableTilt={true}
+            intro={true}
+            showUserInfo={true}
+            enableMobileTilt={false}
+            theme="dark"
+            onContactClick={() =>
+              document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })
+            }
+          />
         </motion.div>
       </div>
     </section>
